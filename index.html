@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="vendor/supabase-2.120.1.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0b1c31" />
@@ -897,7 +897,7 @@
     .person-grid,
     .admin-grid{grid-template-columns:1fr}
   }
-  @media (max-width:760px){
+  @media (max-width:1023px){
     /* صف للشعار والاسم مع زر الإعدادات، وتحته صف واحد للروابط */
     .topbar-inner{position:relative;flex-direction:column;align-items:stretch;gap:2px;padding:8px 10px 5px}
     .brand{justify-content:center;font-size:19px;padding:0 40px}
@@ -905,10 +905,12 @@
     .top-actions{justify-content:space-around}
     .top-actions button{padding:8px 7px 5px;font-size:14px}
     .top-actions .ico{display:none}
-    .tree-head h2{font-size:21px}
-    .tree-canvas{height:calc(100vh - 250px);height:calc(100dvh - 250px)}
     .top-actions .icon-btn{position:absolute;top:7px;left:10px;width:34px;height:34px;font-size:15px;margin:0;padding:0}
     .long-label{display:none}
+    .tree-canvas{height:calc(100vh - 250px);height:calc(100dvh - 250px)}
+  }
+  @media (max-width:760px){
+    .tree-head h2{font-size:21px}
     .hero{padding:24px 14px 58px;border-radius:22px}
     .hero-emblem{width:124px;height:124px}
     .hero h1{font-size:28px}
@@ -1122,7 +1124,7 @@
       <div class="note-form">
         <input class="field" id="reqParentName" placeholder="اسم الأب" readonly />
         <input class="field" id="reqChildName" placeholder="الاسم المطلوب إضافته" />
-        <input class="field" id="reqChildrenText" placeholder="الأبناء المباشرون (اختياري، كل اسم في سطر مستقل)" />
+        <textarea class="textarea" id="reqChildrenText" placeholder="الأبناء المباشرون (اختياري، كل اسم في سطر مستقل)" style="min-height:84px;"></textarea>
         <input class="field" id="reqSenderName" placeholder="اسمك (اختياري)" />
 
         <div class="top-note">الخيار الأول: إضافة اسم واحد ثم كتابة أبنائه المباشرين كل اسم في سطر مستقل. الفواصل غير معتمدة.</div>
@@ -1359,6 +1361,8 @@ function openApprovedInfoEntry(personId, index) {
   if (!item) return;
   const body = document.getElementById("shareInfoApprovedList");
   if (!body) return;
+  // من صفحة الشخص تكون النافذة مغلقة، فنفتحها
+  document.getElementById("shareInfoModal")?.classList.add("active");
   body.innerHTML = `
     <div class="list-item" style="line-height:2;">
       <div style="font-weight:700;color:var(--main);">${escapeHtml(item.title || "بدون عنوان")}</div>
@@ -1656,7 +1660,7 @@ function pickShareInfoPerson() {
     const input = document.getElementById("shareInfoPersonId");
     const label = document.getElementById("shareInfoPersonLabel");
     if (input) input.value = id;
-    if (label) label.innerHTML = `<strong>اسم الشخص:</strong> ${escapeHtml(people[id].name)}<br><span class="small">${escapeHtml((getLineage(id)||[]).map(x=>people[x]?.name||"").filter(Boolean).join(" "))}</span>`;
+    if (label) label.innerHTML = `<strong>اسم الشخص:</strong> ${escapeHtml(people[id].name)}<br><span class="small">${escapeHtml(buildSimpleLineageFromPerson(id))}</span>`;
   });
 }
 async function submitShareInfo() {
@@ -1725,7 +1729,7 @@ let people = {
 
       "p7": { name: "يوسف بن محمد", note: "", children: ["p16","p17"] },
       "p16": { name: "محمد", note: "", children: [] },
-      "p17": { name: "خديه", note: "", children: [] },
+      "p17": { name: "خديجة", note: "", children: [] },
 
       "p8": { name: "حميد بن محمد", note: "", children: [] },
       "p9": { name: "يونس بن محمد", note: "", children: ["p9a"] },
@@ -2022,7 +2026,7 @@ let people = {
 
       "p93": { name: "محمد", note: "", children: ["p93a","p93b","p93c","p93d"] },
       "p93a": { name: "سندس", note: "", children: [] },
-      "p93b": { name: "عاشه", note: "", children: [] },
+      "p93b": { name: "عائشة", note: "", children: [] },
       "p93c": { name: "فيصل", note: "", children: [] },
       "p93d": { name: "يوسف", note: "", children: [] },
 
@@ -2072,7 +2076,7 @@ let people = {
       "u1776201190721238": { name: "احمد", note: "", children: [] },
       "u1776201191028797": { name: "جابر", note: "", children: [] },
       "u1776201191336348": { name: "علي", note: "", children: [] },
-      "u1776201191642199": { name: "عاشه", note: "", children: [] },
+      "u1776201191642199": { name: "عائشة", note: "", children: [] },
       "u1776201191950101": { name: "امنه", note: "", children: [] },
       "u1776201192259717": { name: "صالحه", note: "", children: [] },
       "u1776201192515560": { name: "خديجه", note: "", children: [] },
@@ -2537,7 +2541,7 @@ async function syncPeopleToSupabase() {
     }
 
     async function persistPeopleIdsToSupabase(ids) {
-      if (!peopleTableAvailable) return true;
+      if (!peopleTableAvailable) return false;
       const rows = peopleRowsForIds(ids);
       if (!rows.length) return true;
       const { error } = await supabaseClient.from("people").upsert(rows, { onConflict: "id" });
@@ -2546,10 +2550,93 @@ async function syncPeopleToSupabase() {
     }
 
     async function deletePeopleIdsFromSupabase(ids) {
-      if (!peopleTableAvailable || !ids || !ids.length) return true;
-      const { error } = await supabaseClient.from("people").delete().in("id", ids);
-      if (error) { console.warn("Supabase people delete failed.", error); return false; }
+      if (!ids || !ids.length) return true;
+      if (!peopleTableAvailable) return false;
+      const { data, error } = await supabaseClient.from("people").delete().in("id", ids).select("id");
+      if (error || !Array.isArray(data) || !data.length) { console.warn("Supabase people delete failed.", error); return false; }
       return true;
+    }
+
+    // ---- طلبات الإضافة: قراءة النص ثم حفظ كل الأسماء دفعة واحدة ----
+    const REQUEST_DASH = /^[-–—−ـ•*]+\s*/;
+
+    // كل سطر اسم رئيسي، والسطر الذي يبدأ بشرطة (بمسافة بعدها أو بدونها) ابن للاسم الذي قبله
+    function parseRequestFamilies(childName, childrenText, details) {
+      const clean = line => String(line || "").replace(/\s+/g, " ").trim();
+      const isLabel = line => /^(الأبناء|الابناء)\s*:?.*$/.test(line) || /^لا\s*يوجد\s*(أبناء|ابناء)$/.test(line);
+      const groups = [];
+      const mainName = clean(childName);
+      let current = null;
+
+      const firstChildren = String(childrenText || "").split(/\n/)
+        .map(line => clean(clean(line).replace(REQUEST_DASH, "")))
+        .filter(line => line && !isLabel(line));
+      if (mainName) {
+        current = { name: mainName, children: firstChildren };
+        groups.push(current);
+      } else {
+        firstChildren.forEach(name => groups.push({ name, children: [] }));
+      }
+      const alreadyListed = new Set(mainName ? firstChildren.map(normalizeArabic) : []);
+
+      String(details || "").split(/\n/).forEach(raw => {
+        const line = clean(raw);
+        if (!line || isLabel(line)) return;
+        if (REQUEST_DASH.test(line)) {
+          const child = clean(line.replace(REQUEST_DASH, ""));
+          if (!child) return;
+          if (!current) groups.push({ name: child, children: [] });
+          else if (!(mainName && current === groups[0] && alreadyListed.has(normalizeArabic(child)))) current.children.push(child);
+          return;
+        }
+        // نفس الاسم المكتوب في خانة الاسم: أبناؤه يُضافون إليه ولا يتكرر
+        if (mainName && normalizeArabic(line) === normalizeArabic(mainName)) { current = groups[0]; return; }
+        current = { name: line, children: [] };
+        groups.push(current);
+      });
+      return groups;
+    }
+
+    // إما تُحفظ كل الأسماء في قاعدة البيانات أو لا يُضاف شيء
+    async function addFamiliesPersist(parentId, groups) {
+      if (!peopleTableAvailable || !people[parentId]) return false;
+      const fixName = name => {
+        const text = cleanPersonText(name);
+        return typeof window.canonicalizeMujainiNameUpdate18 === "function" ? window.canonicalizeMujainiNameUpdate18(text) : text;
+      };
+      const stamp = Date.now();
+      let serial = 0;
+      const newId = () => {
+        let id;
+        do { id = "u" + stamp + String(serial++).padStart(3, "0") + Math.floor(Math.random() * 1000); } while (people[id]);
+        return id;
+      };
+      const rows = [];
+      const firstOrder = (people[parentId].children || []).length;
+      groups.forEach((group, i) => {
+        const id = newId();
+        rows.push({ id, name: fixName(group.name), note: "", parent_id: parentId, sort_order: firstOrder + i });
+        group.children.forEach((child, j) => rows.push({ id: newId(), name: fixName(child), note: "", parent_id: id, sort_order: j }));
+      });
+      if (!rows.length) return false;
+
+      const { data, error } = await supabaseClient.from("people").insert(rows).select("id");
+      if (error || !Array.isArray(data) || data.length !== rows.length) {
+        console.warn("Supabase families insert failed.", error);
+        return false;
+      }
+      rows.forEach(row => {
+        people[row.id] = { name: row.name, note: "", children: [] };
+        if (people[row.parent_id]) people[row.parent_id].children.push(row.id);
+      });
+      return true;
+    }
+
+    // يعيد true فقط إذا حذف الخادم الصف فعلًا
+    async function deleteRowConfirmed(table, id) {
+      const { data, error } = await supabaseClient.from(table).delete().eq("id", id).select("id");
+      if (error) console.error(error);
+      return !error && Array.isArray(data) && data.length > 0;
     }
 
     // ---- الحالة المشتركة في جدول app_state (مع بقاء نسخة محلية احتياطية) ----
@@ -2559,7 +2646,10 @@ async function syncPeopleToSupabase() {
     const SHARED_STATE_TABLE = "app_state";
     const SHARED_MIGRATION_FLAG = "mujaini_shared_state_migrated_v1";
     const SHARED_ALL_KEYS = ["approved_info", "public_state", "admin_state"];
+    // حالة الإدارة تُحفظ قبل العامة، لأن قائمة الفروع المخفية تُؤخذ منها بعد الدمج
+    const SHARED_PUSH_ORDER = ["approved_info", "admin_state", "public_state"];
     let sharedStateAvailable = false;
+    let adminStateLoaded = false; // هل وصلت حالة الإدارة من الخادم في آخر تحميل؟
     let sharedHiddenIds = null; // null = استخدم طلبات الحذف المحفوظة على هذا الجهاز
     let sharedPushTimer = null;
     let sharedFlushPromise = Promise.resolve();
@@ -2589,16 +2679,145 @@ async function syncPeopleToSupabase() {
       };
     }
 
-    function mergeListsById(serverList, localList) {
-      const seen = new Set();
-      const out = [];
-      [...(Array.isArray(serverList) ? serverList : []), ...(Array.isArray(localList) ? localList : [])].forEach(item => {
-        if (!item || seen.has(item.id)) return;
-        seen.add(item.id);
-        out.push(item);
-      });
-      return out.sort((x, y) => (Number(y.id) || 0) - (Number(x.id) || 0));
+    // ---- الدمج الثلاثي: كل جهاز يرفع ما غيّره هو فقط، فلا يمسح مدير شغل مدير آخر ----
+    const sharedBase = {}; // آخر نسخة عرفناها من الخادم لكل مفتاح
+
+    function cloneJson(value) {
+      return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
     }
+
+    // مقارنة لا تتأثر بترتيب الحقول (قاعدة البيانات تعيد ترتيبها)
+    function stableJson(value) {
+      if (Array.isArray(value)) return "[" + value.map(stableJson).join(",") + "]";
+      if (value && typeof value === "object") {
+        return "{" + Object.keys(value).sort().map(k => JSON.stringify(k) + ":" + stableJson(value[k])).join(",") + "}";
+      }
+      return value === undefined ? "null" : JSON.stringify(value);
+    }
+
+    function sameJson(a, b) { return stableJson(a) === stableJson(b); }
+
+    function normalizeSharedValue(key, raw) {
+      const isObject = x => !!x && typeof x === "object" && !Array.isArray(x);
+      const list = x => (Array.isArray(x) ? x : []);
+      const v = isObject(raw) ? raw : {};
+      if (key === "approved_info") return v;
+      if (key === "public_state") {
+        return {
+          statuses: isObject(v.statuses) ? v.statuses : {},
+          settings: { ...defaultState().settings, ...(isObject(v.settings) ? v.settings : {}) },
+          pendingDeleteIds: list(v.pendingDeleteIds).filter(isSafeId)
+        };
+      }
+      return {
+        changeLog: list(v.changeLog),
+        masterArchive: list(v.masterArchive),
+        pendingDeleteRequests: list(v.pendingDeleteRequests),
+        editorTabs: Array.isArray(v.editorTabs) ? v.editorTabs : null,
+        passwordChangedAt: v.passwordChangedAt || null,
+        editorPasswordChangedAt: v.editorPasswordChangedAt || null
+      };
+    }
+
+    function mergeSharedField(base, local, server) {
+      return sameJson(local, base) ? server : local;
+    }
+
+    function mergeSharedMap(base, local, server) {
+      const out = { ...(server || {}) };
+      new Set([...Object.keys(base || {}), ...Object.keys(local || {})]).forEach(k => {
+        const mine = (local || {})[k];
+        if (sameJson(mine, (base || {})[k])) return;
+        if (mine === undefined) delete out[k];
+        else out[k] = mine;
+      });
+      return out;
+    }
+
+    function mergeSharedList(base, local, server, keyOf) {
+      // رقم التكرار مع المفتاح: عنصران متطابقان يبقيان عنصرين
+      const withKeys = list => {
+        const counts = {};
+        return (Array.isArray(list) ? list : []).filter(Boolean).map(item => {
+          const key = keyOf(item);
+          counts[key] = (counts[key] || 0) + 1;
+          return [key + "#" + counts[key], item];
+        });
+      };
+      const baseMap = new Map(withKeys(base));
+      const localRows = withKeys(local);
+      const localMap = new Map(localRows);
+      const out = withKeys(server)
+        .filter(([key]) => !(baseMap.has(key) && !localMap.has(key)))
+        .map(([key, item]) => [key, localMap.has(key) && !sameJson(localMap.get(key), baseMap.get(key)) ? localMap.get(key) : item]);
+      const present = new Set(out.map(([key]) => key));
+      localRows.forEach(([key, item], index) => {
+        if (present.has(key) || baseMap.has(key)) return;
+        out.splice(Math.min(index, out.length), 0, [key, item]);
+        present.add(key);
+      });
+      return out.map(([, item]) => item);
+    }
+
+    function approvedInfoKey(entry) {
+      return stableJson([entry.title || "", entry.source || "", entry.body || "", entry.created_at || ""]);
+    }
+
+    function logEntryKey(entry) {
+      return entry.id !== undefined && entry.id !== null ? "id:" + entry.id : stableJson([entry.text || "", entry.time || ""]);
+    }
+
+    function mergeSharedValue(key, baseRaw, localRaw, serverRaw) {
+      const base = normalizeSharedValue(key, baseRaw);
+      const local = normalizeSharedValue(key, localRaw);
+      const server = normalizeSharedValue(key, serverRaw);
+      if (key === "approved_info") {
+        const out = {};
+        new Set([...Object.keys(server), ...Object.keys(local)]).forEach(pid => {
+          if (!isSafeId(pid)) return;
+          const list = mergeSharedList(base[pid], local[pid], server[pid], approvedInfoKey);
+          if (list.length) out[pid] = list;
+        });
+        return out;
+      }
+      if (key === "public_state") {
+        return {
+          statuses: mergeSharedMap(base.statuses, local.statuses, server.statuses),
+          settings: mergeSharedMap(base.settings, local.settings, server.settings),
+          pendingDeleteIds: local.pendingDeleteIds
+        };
+      }
+      return {
+        changeLog: mergeSharedList(base.changeLog, local.changeLog, server.changeLog, logEntryKey).slice(0, 100),
+        masterArchive: mergeSharedList(base.masterArchive, local.masterArchive, server.masterArchive, logEntryKey),
+        pendingDeleteRequests: mergeSharedList(base.pendingDeleteRequests, local.pendingDeleteRequests, server.pendingDeleteRequests, logEntryKey),
+        editorTabs: mergeSharedField(base.editorTabs, local.editorTabs, server.editorTabs),
+        passwordChangedAt: mergeSharedField(base.passwordChangedAt, local.passwordChangedAt, server.passwordChangedAt),
+        editorPasswordChangedAt: mergeSharedField(base.editorPasswordChangedAt, local.editorPasswordChangedAt, server.editorPasswordChangedAt)
+      };
+    }
+
+    function applySharedValue(key, value) {
+      if (key === "approved_info") {
+        localStorage.setItem(PERSON_INFO_STORAGE_KEY, JSON.stringify(value));
+        return;
+      }
+      if (key === "public_state") {
+        appState.statuses = value.statuses;
+        appState.settings = value.settings;
+      } else {
+        appState.changeLog = value.changeLog;
+        appState.masterArchive = value.masterArchive;
+        appState.pendingDeleteRequests = value.pendingDeleteRequests;
+        if (value.editorTabs) appState.editorTabs = value.editorTabs;
+        if (value.passwordChangedAt) appState.passwordChangedAt = value.passwordChangedAt;
+        if (value.editorPasswordChangedAt) appState.editorPasswordChangedAt = value.editorPasswordChangedAt;
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    }
+
+    // نقطة البداية: ما كان محفوظًا على هذا الجهاز عند فتح الصفحة
+    SHARED_ALL_KEYS.forEach(key => { sharedBase[key] = cloneJson(buildSharedValue(key)); });
 
     function mergeApprovedInfoStores(serverStore, localStore) {
       const out = {};
@@ -2635,6 +2854,7 @@ async function syncPeopleToSupabase() {
 
     // يقرأ الحالة المشتركة ويعيد true إذا تغيّر شيء معروض للزائر
     async function loadSharedStateFromSupabase(includeAdmin = false) {
+      if (includeAdmin) adminStateLoaded = false;
       try {
         await flushSharedState();
         const keys = includeAdmin ? SHARED_ALL_KEYS : ["approved_info", "public_state"];
@@ -2647,51 +2867,38 @@ async function syncPeopleToSupabase() {
         const before = sharedVisibleSignature();
         const byKey = {};
         data.forEach(row => {
-          if (row && row.value && typeof row.value === "object" && !Array.isArray(row.value) && !sharedUnsyncedKeys.has(row.key)) {
-            byKey[row.key] = row.value;
-          }
+          if (row && row.value && typeof row.value === "object" && !Array.isArray(row.value)) byKey[row.key] = row.value;
         });
 
-        if (byKey.approved_info) {
-          const next = needsMigration
-            ? mergeApprovedInfoStores(byKey.approved_info, getApprovedPersonInfoStore())
-            : byKey.approved_info;
-          localStorage.setItem(PERSON_INFO_STORAGE_KEY, JSON.stringify(next));
-        }
+        Object.keys(byKey).forEach(key => {
+          const server = normalizeSharedValue(key, byKey[key]);
+          const local = normalizeSharedValue(key, cloneJson(buildSharedValue(key)));
+          let next;
+          if (!needsMigration) {
+            next = mergeSharedValue(key, sharedBase[key], local, server);
+          } else if (key === "approved_info") {
+            next = mergeApprovedInfoStores(server, local);
+          } else if (key === "public_state") {
+            next = { ...server, statuses: { ...local.statuses, ...server.statuses } };
+          } else {
+            next = {
+              ...server,
+              changeLog: mergeSharedList([], local.changeLog, server.changeLog, logEntryKey).slice(0, 100),
+              masterArchive: mergeSharedList([], local.masterArchive, server.masterArchive, logEntryKey),
+              pendingDeleteRequests: mergeSharedList([], local.pendingDeleteRequests, server.pendingDeleteRequests, logEntryKey)
+            };
+          }
+          sharedBase[key] = cloneJson(server);
+          applySharedValue(key, next);
+        });
 
-        if (byKey.public_state) {
-          const v = byKey.public_state;
-          if (v.statuses && typeof v.statuses === "object" && !Array.isArray(v.statuses)) {
-            appState.statuses = needsMigration ? { ...(appState.statuses || {}), ...v.statuses } : v.statuses;
-          }
-          if (v.settings && typeof v.settings === "object") {
-            appState.settings = { ...defaultState().settings, ...v.settings };
-          }
-          if (!needsMigration && !includeAdmin) {
-            sharedHiddenIds = Array.isArray(v.pendingDeleteIds) ? v.pendingDeleteIds.filter(isSafeId) : [];
-          }
-        }
-
-        if (includeAdmin) {
-          const v = byKey.admin_state;
-          if (v && needsMigration) {
-            appState.changeLog = mergeListsById(v.changeLog, appState.changeLog).slice(0, 100);
-            appState.masterArchive = mergeListsById(v.masterArchive, appState.masterArchive);
-            appState.pendingDeleteRequests = mergeListsById(v.pendingDeleteRequests, appState.pendingDeleteRequests);
-          } else if (v) {
-            if (Array.isArray(v.changeLog)) appState.changeLog = v.changeLog;
-            if (Array.isArray(v.masterArchive)) appState.masterArchive = v.masterArchive;
-            if (Array.isArray(v.pendingDeleteRequests)) appState.pendingDeleteRequests = v.pendingDeleteRequests;
-          }
-          if (v) {
-            if (Array.isArray(v.editorTabs)) appState.editorTabs = v.editorTabs;
-            if (v.passwordChangedAt) appState.passwordChangedAt = v.passwordChangedAt;
-            if (v.editorPasswordChangedAt) appState.editorPasswordChangedAt = v.editorPasswordChangedAt;
-          }
+        if (includeAdmin && byKey.admin_state) {
           sharedHiddenIds = null; // داخل الإدارة: طلبات الحذف الكاملة هي المرجع
+          adminStateLoaded = true;
+        } else if (!needsMigration && byKey.public_state) {
+          sharedHiddenIds = normalizeSharedValue("public_state", byKey.public_state).pendingDeleteIds;
         }
 
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
         if (!needsMigration && !localStorage.getItem(SHARED_MIGRATION_FLAG)) {
           localStorage.setItem(SHARED_MIGRATION_FLAG, "1");
         }
@@ -2702,66 +2909,108 @@ async function syncPeopleToSupabase() {
       }
     }
 
+    // يقرأ نسخة الخادم، يدمج فيها تعديلات هذا الجهاز، ثم يحفظ بشرط ألا يكون أحد غيّرها في الأثناء
     async function pushSharedStateNow(key) {
-      if (!sharedStateAvailable) return false;
       try {
-        const { error } = await supabaseClient
-          .from(SHARED_STATE_TABLE)
-          .upsert([{ key, value: buildSharedValue(key), updated_at: new Date().toISOString() }], { onConflict: "key" });
-        if (error) {
-          sharedUnsyncedKeys.add(key);
-          console.warn("Shared state save failed.", error);
-          return false;
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const { data, error } = await supabaseClient.from(SHARED_STATE_TABLE).select("value,updated_at").eq("key", key);
+          if (error || !Array.isArray(data)) { console.warn("Shared state read before save failed.", error); break; }
+          const row = data[0] || null;
+          const local = cloneJson(buildSharedValue(key));
+          const merged = mergeSharedValue(key, sharedBase[key], local, row ? row.value : {});
+          const payload = { value: merged, updated_at: new Date().toISOString() };
+          const saved = row
+            ? await supabaseClient.from(SHARED_STATE_TABLE).update(payload).eq("key", key).eq("updated_at", row.updated_at).select("key")
+            : await supabaseClient.from(SHARED_STATE_TABLE).insert([{ key, ...payload }]).select("key");
+          if (saved.error) console.warn("Shared state save failed.", saved.error);
+          if (saved.error && row) break;
+          if (saved.error || !Array.isArray(saved.data) || !saved.data.length) continue; // تغيّرت في الأثناء: نعيد القراءة والدمج
+          // قد يكون المدير عدّل شيئًا أثناء الحفظ: يبقى وينتظر الرفع التالي
+          const next = mergeSharedValue(key, local, buildSharedValue(key), merged);
+          sharedBase[key] = cloneJson(merged);
+          applySharedValue(key, next);
+          sharedUnsyncedKeys.delete(key);
+          return true;
         }
-        sharedUnsyncedKeys.delete(key);
-        return true;
       } catch (e) {
-        sharedUnsyncedKeys.add(key);
         console.warn("Shared state save failed.", e);
-        return false;
       }
+      sharedUnsyncedKeys.add(key);
+      return false;
+    }
+
+    async function pushSharedKeys(keys, quiet) {
+      let ok = true;
+      let adminFailed = false;
+      for (const key of SHARED_PUSH_ORDER.filter(k => keys.includes(k))) {
+        if (key === "public_state" && adminFailed) { sharedUnsyncedKeys.add(key); continue; }
+        if (!(await pushSharedStateNow(key))) {
+          ok = false;
+          if (key === "admin_state") adminFailed = true;
+        }
+      }
+      if (!ok && !quiet) alert("تعذر حفظ آخر تعديل في الخادم. تأكد من الإنترنت ولا تغلق الصفحة، وسيُعاد الحفظ مع التعديل القادم.");
+      return ok;
     }
 
     // يرفع كل ما ينتظر الحفظ، ويُستدعى قبل أي قراءة حتى لا تُستبدل تعديلات لم تُرفع بعد
-    function flushSharedState() {
+    function flushSharedState(quiet = false) {
       clearTimeout(sharedPushTimer);
+      if (isAdminSession()) sharedUnsyncedKeys.forEach(key => sharedDirtyKeys.add(key));
       const keys = Array.from(sharedDirtyKeys);
       sharedDirtyKeys.clear();
       if (keys.length) {
         sharedFlushPromise = sharedFlushPromise
-          .then(() => Promise.all(keys.map(pushSharedStateNow)))
-          .catch(() => {});
+          .then(() => pushSharedKeys(keys, quiet))
+          .catch(() => false);
       }
       return sharedFlushPromise;
     }
 
     function pushSharedState(key) {
-      if (!sharedStateAvailable || !isAdminSession()) return;
+      if (!isAdminSession()) return;
       (key === "admin_state" ? ["public_state", "admin_state"] : [key]).forEach(k => sharedDirtyKeys.add(k));
       clearTimeout(sharedPushTimer);
       sharedPushTimer = setTimeout(flushSharedState, 300);
     }
 
+    // يحفظ الآن ويعيد true فقط إذا أكد الخادم الحفظ
+    async function saveSharedNow(key) {
+      sharedDirtyKeys.add(key);
+      await flushSharedState(true);
+      return !sharedUnsyncedKeys.has(key);
+    }
+
+    // الخروج من الحساب بعد أن ينتهي رفع آخر تعديل
+    function signOutAfterSaving() {
+      const pending = flushSharedState();
+      window.currentAdminRole = "guest";
+      pending.catch(() => {}).then(() => {
+        if (!isAdminSession() && supabaseClient.auth) return supabaseClient.auth.signOut({ scope: "local" });
+      }).catch(() => {});
+    }
+
     // عند دخول الإدارة: حدّث من الخادم، ثم ارفع ما كان محفوظًا على هذا الجهاز فقط (مرة واحدة)
     async function syncSharedStateOnAdminEntry() {
       await Promise.all([
-        peopleTableAvailable ? tryInitPeopleFromSupabase() : Promise.resolve(false),
+        tryInitPeopleFromSupabase(),
         loadSharedStateFromSupabase(true)
       ]);
       prepareLoadedPeople();
+      if (!adminStateLoaded) alert("تعذر تحميل الأرشيف وطلبات الحذف من الخادم. تأكد من الإنترنت ثم أعد الدخول.");
       if (!sharedStateAvailable || !isAdminSession()) return;
       if (!localStorage.getItem(SHARED_MIGRATION_FLAG)) {
-        const results = await Promise.all(SHARED_ALL_KEYS.map(pushSharedStateNow));
-        if (results.every(Boolean)) localStorage.setItem(SHARED_MIGRATION_FLAG, "1");
+        if (await pushSharedKeys(SHARED_ALL_KEYS, false)) localStorage.setItem(SHARED_MIGRATION_FLAG, "1");
       }
       applyPendingDeletesToTree();
     }
 
     // الفروع التي عليها طلب حذف تبقى مخفية إلى أن يؤكد الماستر الحذف أو يرجعها
     function applyPendingDeletesToTree() {
+      const requested = (appState.pendingDeleteRequests || []).map(x => x && x.personId);
       const ids = Array.isArray(sharedHiddenIds)
-        ? sharedHiddenIds
-        : (appState.pendingDeleteRequests || []).map(x => x && x.personId);
+        ? [...sharedHiddenIds, ...(isAdminSession() ? requested : [])]
+        : requested;
       ids.forEach(personId => {
         if (!personId || personId === rootId || !people[personId]) return;
         const parentId = getParentId(personId);
@@ -2996,9 +3245,24 @@ async function syncPeopleToSupabase() {
       return getCompactName(id, 5);
     }
 
+    // الاسم نفسه بدون النسب المكتوب بعده: "مال الله بن علي" ← "مال الله"
+    function givenName(fullName) {
+      const text = String(fullName || "").trim();
+      return text.split(/\s+(?:بن|بنت)\s+/)[0].trim() || text;
+    }
+
+    // "حسن بن محمد" تحت محمد: يكفي "حسن" لأن اسم الأب يأتي بعده في السلسلة
+    function nameWithoutRepeatedParent(id, parentId) {
+      const full = (people[id]?.name || "").trim();
+      if (!parentId) return full;
+      const parts = full.split(/\s+(?:بن|بنت)\s+/);
+      const same = parts.length > 1 && normalizeArabic(parts[1]) === normalizeArabic(givenName(people[parentId]?.name));
+      return same ? parts[0].trim() : full;
+    }
+
     function getCompactName(id, maxNames = 5) {
-      const lineage = (getLineage(id) || []).map(x => people[x].name).filter(Boolean);
-      return lineage.slice(-maxNames).reverse().join(" ");
+      const shown = (getLineage(id) || []).filter(x => people[x] && people[x].name).slice(-maxNames).reverse();
+      return shown.map((pid, i) => nameWithoutRepeatedParent(pid, shown[i + 1])).join(" ");
     }
 
     function getParentId(id) {
@@ -3133,8 +3397,7 @@ async function syncPeopleToSupabase() {
           history.back();
         }
       } catch (e) {}
-      try { window.currentAdminRole = "guest"; } catch (e) {}
-      try { if (supabaseClient.auth) supabaseClient.auth.signOut({ scope: "local" }).catch(() => {}); } catch (e) {}
+      signOutAfterSaving();
       currentView = "tree";
       hideAllPages();
       document.getElementById("mainPage").classList.remove("hidden");
@@ -3358,19 +3621,6 @@ if (!h || h.startsWith("search=")) {
       return parts.join("\n");
     }
 
-    function syncBatchTextareaToBuilder() {
-      const detailsEl = document.getElementById("reqDetails");
-      if (!detailsEl) return;
-      const raw = String(detailsEl.value || "").trim();
-      if (!raw) return;
-      if (/[،,]/.test(raw)) return;
-      try {
-        const groups = parseStructuredFamilies(raw);
-        if (!groups.length) return;
-        resetRequestBuilder(groups.map(g => createRequestBuilderItem(g.name, g.children)));
-      } catch (e) { console.error(e); }
-    }
-
     function openAddRequestModal(parentId) {
       pendingParentRequestId = parentId;
       document.getElementById("reqParentName").value = people[parentId].name;
@@ -3392,10 +3642,9 @@ if (!h || h.startsWith("search=")) {
   const childName = document.getElementById("reqChildName").value.trim();
   const childrenText = document.getElementById("reqChildrenText").value.trim();
   const senderName = document.getElementById("reqSenderName").value.trim();
-  const detailsInput = document.getElementById("reqDetails");
-  const batchDetails = detailsInput.value.trim();
+  const batchDetails = document.getElementById("reqDetails").value.trim();
   const builderDetails = buildStructuredDetailsFromBuilder().trim();
-  const details = builderDetails || batchDetails;
+  const details = [batchDetails, builderDetails].filter(Boolean).join("\n\n");
 
   if (!pendingParentRequestId) {
     alert("لم يتم تحديد الأب.");
@@ -3407,13 +3656,14 @@ if (!h || h.startsWith("search=")) {
     return;
   }
 
-  if (/[،,]/.test(childrenText) || /[،,]/.test(details) || /[،,]/.test(batchDetails)) {
-    alert("الفواصل غير معتمدة. اكتب كل اسم في سطر مستقل، واكتب أبناءه بشرطة - في سطر مستقل.");
+  if (!childName && childrenText) {
+    alert("اكتب الاسم المطلوب إضافته قبل كتابة أبنائه.");
     return;
   }
 
-  if (builderDetails && detailsInput) {
-    detailsInput.value = builderDetails;
+  if (/[،,]/.test(childrenText) || /[،,]/.test(details)) {
+    alert("الفواصل غير معتمدة. اكتب كل اسم في سطر مستقل، واكتب أبناءه بشرطة - في سطر مستقل.");
+    return;
   }
 
   try {
@@ -3512,21 +3762,7 @@ if (!h || h.startsWith("search=")) {
 function buildSimpleLineageFromPerson(id) {
   const path = getLineage(id).slice().reverse();
 
-  const names = path.map((pid, index) => {
-    const fullName = (people[pid]?.name || "").trim();
-
-    if (index === 0) {
-      return fullName.split(" ")[0] || fullName;
-    }
-
-    const parts = fullName.split(" ").filter(Boolean);
-
-    if (parts.length >= 1) {
-      return parts[0];
-    }
-
-    return fullName;
-  });
+  const names = path.map(pid => givenName(people[pid]?.name));
 
   if (!names.length) return "";
 
@@ -3909,9 +4145,7 @@ function buildSimpleLineageFromPerson(id) {
       const matched = new Set(matchedPositions);
       let html = "";
       path.forEach((pid, i) => {
-        const full = (people[pid]?.name || "").trim();
-        const ownCompound = i === 0 && !/(^|\s)(بن|بنت)(\s|$)/.test(full);
-        const label = escapeHtml(ownCompound ? full : (full.split(" ")[0] || full));
+        const label = escapeHtml(givenName(people[pid]?.name));
         if (i > 0) html += inferGender(path[i - 1]) === "f" ? " بنت " : " بن ";
         html += matched.has(i) ? `<mark>${label}</mark>` : label;
       });
@@ -4599,8 +4833,7 @@ function buildSimpleLineageFromPerson(id) {
     function signOutFromEditor() {
       closePersonEditor();
       try { window.__adminLocked = false; } catch (e) {}
-      window.currentAdminRole = "guest";
-      try { if (supabaseClient.auth) supabaseClient.auth.signOut({ scope: "local" }).catch(() => {}); } catch (e) {}
+      signOutAfterSaving();
       alert("تم تسجيل الخروج. أي تعديل قادم يطلب كلمة المرور.");
     }
 
@@ -4698,7 +4931,8 @@ function buildSimpleLineageFromPerson(id) {
           </div>
         </div>
       `;
-      switchAdminTab("overview");
+      window.ALLOWED_ADMIN_TABS_SECONDARY = getSecondaryAdminSettings().tabs;
+      switchAdminTab(firstAllowedAdminTab());
     }
 
     function renderAdminSections(requestsData = [], messagesData = []) {
@@ -4775,7 +5009,7 @@ function buildSimpleLineageFromPerson(id) {
                       <span class="small">${r.created_at ? escapeHtml(formatArDateSafe(r.created_at)) : ""}</span><br>
                       ${r.sender_name ? `<span class="small">المرسل: ${escapeHtml(r.sender_name)}</span><br>` : ""}
                       ${r.child_name ? `<span class="small">الاسم المستهدف: ${escapeHtml(r.child_name)}</span><br>` : ""}
-                      ${r.children_text && r.children_text !== "INFO_SHARE" ? `<span class="small">الأبناء المقترحون: ${escapeHtml(r.children_text)}</span><br>` : ""}
+                      ${r.children_text && r.children_text !== "INFO_SHARE" ? `<span class="small">الأبناء المقترحون: ${escapeHtml(String(r.children_text).trim().replace(/\s*\n+\s*/g, "، "))}</span><br>` : ""}
                       ${(() => { const raw = String(r.details||""); let src=""; let body=raw; if(raw.startsWith("[[SOURCE]]")){ const rest=raw.slice(10); const parts=rest.split(/\n\n/); src=(parts.shift()||"").trim(); body=parts.join("\n\n").trim(); } return `${src ? `<span class="small">المصدر: ${escapeHtml(src)}</span><br>` : ""}${body ? `<div style="margin-top:8px;line-height:1.9;white-space:pre-line;max-height:240px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;">${escapeHtml(body)}</div>` : ""}`; })()}
                       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
                         <button class="btn-soft" onclick="event.stopPropagation(); openRequestReadModal(${jsArg(r.id)})">فتح</button>
@@ -4981,7 +5215,7 @@ function buildSimpleLineageFromPerson(id) {
               </div>
             </div>
             <div class="subbox">
-              <h3>استيراد حالة محلية</h3>
+              <h3>استيراد نسخة احتياطية</h3>
               <textarea class="textarea" id="backupImport" placeholder="الصق JSON هنا..."></textarea>
               <button class="btn-main" onclick="importBackup()">استيراد</button>
             </div>
@@ -5041,9 +5275,7 @@ function buildSimpleLineageFromPerson(id) {
     }
 
     async function deleteSupabaseMessage(id) {
-      const { error } = await supabaseClient.from("messages").delete().eq("id", id);
-      if (error) {
-        console.error(error);
+      if (!(await deleteRowConfirmed("messages", id))) {
         alert("تعذر حذف الرسالة");
         return;
       }
@@ -5053,9 +5285,7 @@ function buildSimpleLineageFromPerson(id) {
     }
 
     async function deleteSupabaseRequest(id) {
-      const { error } = await supabaseClient.from("requests").delete().eq("id", id);
-      if (error) {
-        console.error(error);
+      if (!(await deleteRowConfirmed("requests", id))) {
         alert("تعذر حذف الطلب");
         return;
       }
@@ -5082,13 +5312,16 @@ function buildSimpleLineageFromPerson(id) {
       if (!newName) return alert("اكتب الاسم الجديد");
       if (!parentId || !people[parentId]) return alert("اختر الأب من الشجرة أولًا");
 
-      await addPersonPersist(parentId, newName, newNote);
+      const newId = await addPersonPersist(parentId, newName, newNote);
+      if (!peopleTableAvailable || lastPersonPersistFailed) {
+        people[parentId].children = (people[parentId].children || []).filter(cid => cid !== newId);
+        delete people[newId];
+        return alert("تعذر حفظ الإضافة في قاعدة البيانات، ولم يُضف الاسم. سجّل الدخول من جديد ثم حاول.");
+      }
 
       logChange("إضافة اسم جديد: " + newName + " تحت " + people[parentId].name);
-      alert(peopleTableAvailable && !lastPersonPersistFailed
-        ? "تمت الإضافة عالميًا"
-        : "تمت الإضافة على هذا الجهاز فقط، وتعذر حفظها في قاعدة البيانات. ستختفي بعد تحديث الصفحة.");
-      refreshAdminAfterAction("add");
+      alert("تمت الإضافة عالميًا");
+      await refreshAdminAfterAction("add");
     }
     function pickPersonForEdit() {
       openTreePicker("اختر الاسم المراد تعديله", function(id) {
@@ -5327,23 +5560,34 @@ async function markSupabaseRequestDone(id) {
     const parsedTitle = parsed.title;
     const parsedSource = parsed.source;
     const parsedBody = parsed.body;
-    addApprovedInfoForPerson(personId, {
+    const entry = {
       title: parsedTitle || "بدون عنوان",
       sender_name: data.sender_name || "",
       source: parsedSource,
       body: parsedBody,
       created_at: new Date().toISOString()
-    });
+    };
+    const alreadySaved = getApprovedInfoForPerson(personId).some(x =>
+      x && x.title === entry.title && (x.source || "") === entry.source && x.body === entry.body);
+    if (!alreadySaved) addApprovedInfoForPerson(personId, entry);
+    if (!(await saveSharedNow("approved_info"))) {
+      if (!alreadySaved) {
+        const store = getApprovedPersonInfoStore();
+        store[personId] = (store[personId] || []).filter(x => x.created_at !== entry.created_at);
+        if (!store[personId].length) delete store[personId];
+        saveApprovedPersonInfoStore(store);
+      }
+      alert("تعذر حفظ المعلومة في الخادم، والطلب باقٍ كما هو. حاول مجددًا.");
+      return;
+    }
     logChange("اعتماد قصة/معلومة للاسم " + people[personId].name);
-    const delRes = await supabaseClient.from("requests").delete().eq("id", id);
-    if (delRes.error) {
-      console.error(delRes.error);
-      alert("تم حفظ المعلومة محليًا لكن تعذر حذف الطلب من Supabase");
+    if (!(await deleteRowConfirmed("requests", id))) {
+      alert("تم حفظ المعلومة، لكن تعذر حذف الطلب. احذفه من القائمة.");
+      await refreshAdminAfterAction("requests");
       return;
     }
     alert("تم اعتماد القصة/المعلومة");
-    refreshAdminAfterAction("requests");
-    if (currentView === "person" && currentPerson === personId) showPersonPage(personId, false);
+    await refreshAdminAfterAction("requests");
     return;
   }
 
@@ -5351,118 +5595,37 @@ async function markSupabaseRequestDone(id) {
   const childName = String(data.child_name || "").trim();
   const detailsText = String(data.details || "").trim();
 
-  function splitNamesByLines(text) {
-    return String(text || "")
-      .split(/\n+/)
-      .map(line => line.replace(/^[-–—*]\s*/, "").replace(/\s+/g, " ").trim())
-      .filter(Boolean)
-      .filter(line => !/^الأبناء\s*:?.*$/i.test(line))
-      .filter(line => !/^الابناء\s*:?.*$/i.test(line))
-      .filter(line => !/^لا\s*يوجد\s*أبناء$/i.test(line))
-      .filter(line => !/^لا\s*يوجد\s*ابناء$/i.test(line));
-  }
-
-  function parseStructuredFamilies(text) {
-    const lines = String(text || "").split(/\n/);
-    const result = [];
-    let currentParent = null;
-
-    for (const rawLine of lines) {
-      const normalized = String(rawLine || "").replace(/\s+/g, " ").trim();
-      if (!normalized) continue;
-
-      if (/^لا\s*يوجد\s*أبناء$/i.test(normalized) || /^لا\s*يوجد\s*ابناء$/i.test(normalized)) {
-        currentParent = null;
-        continue;
-      }
-
-      if (/^الأبناء\s*:?.*$/i.test(normalized) || /^الابناء\s*:?.*$/i.test(normalized)) {
-        continue;
-      }
-
-      if (/^[-–—*]\s+/.test(normalized)) {
-        if (!currentParent) continue;
-        const childName = normalized.replace(/^[-–—*]\s+/, "").trim();
-        if (childName) currentParent.children.push(childName);
-        continue;
-      }
-
-      currentParent = { name: normalized, children: [] };
-      result.push(currentParent);
-    }
-
-    return result;
-  }
-
   if (!people[parentId]) {
     alert("بيانات الطلب ناقصة");
     return;
   }
-
-  let addedNames = [];
 
   if (/[،,]/.test(detailsText) || /[،,]/.test(String(data.children_text || ""))) {
     alert("هذا الطلب يحتوي فواصل، والفواصل غير معتمدة. استخدم كل اسم في سطر مستقل، وأبناءه بشرطة - .");
     return;
   }
 
-  if (
-    detailsText &&
-    (/(?:^|\n)\s*[-–—*]\s+/m.test(detailsText) || detailsText.includes("الأبناء") || detailsText.includes("الابناء"))
-  ) {
-    const groups = parseStructuredFamilies(detailsText);
-
-    if (!groups.length) {
-      alert("تعذر فهم صيغة الطلب");
-      return;
-    }
-
-    for (const group of groups) {
-      const mainChildId = await addPersonPersist(parentId, group.name, "");
-      addedNames.push(group.name);
-
-      for (const subName of group.children) {
-        await addPersonPersist(mainChildId, subName, "");
-      }
-    }
-  } else if (detailsText) {
-    const names = splitNamesByLines(detailsText);
-
-    for (const name of names) {
-      await addPersonPersist(parentId, name, "");
-      addedNames.push(name);
-    }
-  } else if (childName) {
-    const mainChildId = await addPersonPersist(parentId, childName, "");
-    addedNames.push(childName);
-
-    if (data.children_text && String(data.children_text).trim()) {
-      const childrenNames = splitNamesByLines(String(data.children_text));
-
-      for (const name of childrenNames) {
-        await addPersonPersist(mainChildId, name, "");
-      }
-    }
-  } else {
+  const groups = parseRequestFamilies(childName, data.children_text, detailsText);
+  if (!groups.length) {
     alert("لا توجد بيانات كافية لاعتماد الطلب");
     return;
   }
 
-  logChange("اعتماد طلب وإضافة الأسماء: " + addedNames.join("، ") + " تحت " + people[parentId].name);
+  if (!(await addFamiliesPersist(parentId, groups))) {
+    alert("تعذر حفظ الأسماء في قاعدة البيانات، والطلب باقٍ كما هو. سجّل الدخول من جديد ثم حاول.");
+    return;
+  }
 
-  const delRes = await supabaseClient
-    .from("requests")
-    .delete()
-    .eq("id", id);
+  logChange("اعتماد طلب وإضافة الأسماء: " + groups.map(g => g.name).join("، ") + " تحت " + people[parentId].name);
 
-  if (delRes.error) {
-    console.error(delRes.error);
-    alert("تمت الإضافة محليًا لكن تعذر حذف الطلب من Supabase");
+  if (!(await deleteRowConfirmed("requests", id))) {
+    alert("تمت إضافة الأسماء، لكن تعذر حذف الطلب. احذفه من القائمة ولا تعتمده مرة ثانية.");
+    await refreshAdminAfterAction("requests");
     return;
   }
 
   alert("تم اعتماد الطلب");
-  refreshAdminAfterAction("requests");
+  await refreshAdminAfterAction("requests");
 }
 
 function goRoot() {
@@ -5873,88 +6036,12 @@ function renderSearchResults(keyword) {
     }
 
     
+// صلة القرابة من مسار كل شخص إلى الأصل المشترك، مع مراعاة الذكر والأنثى في كل اسم على المسار
 function relationBetweenDeep(idA, idB) {
-      function lineageToRoot(id){
-        return getLineage(id) || [];
-      }
-
-      function ordinalArabic(n){
-        const map = {1:"الأول",2:"الثاني",3:"الثالث",4:"الرابع",5:"الخامس",6:"السادس",7:"السابع",8:"الثامن"};
-        return map[n] || String(n);
-      }
-
-      function ascLabel(n){
-        if (n === 0) return "نفس الشخص";
-        if (n === 1) return "أبوك";
-        if (n === 2) return "جدك";
-        if (n === 3) return "جد أبيك";
-        if (n === 4) return "جد جدك";
-        if (n === 5) return "جد جد أبيك";
-        return `أحد أجدادك (${n} أجيال صعودًا)`;
-      }
-
-      function descLabel(n){
-        if (n === 1) return "ابنك";
-        if (n === 2) return "حفيدك";
-        if (n === 3) return "ابن حفيدك";
-        if (n === 4) return "ابن ابن حفيدك";
-        if (n === 5) return "ابن ابن ابن حفيدك";
-        return `أحد أحفادك (${n} أجيال نزولًا)`;
-      }
-
-      function siblingLabel(){
-        return "أخوك أو أختك";
-      }
-
-      function nephewLabel(level){
-        if (level === 1) return "ابن أخيك أو ابن أختك";
-        if (level === 2) return "حفيد أخيك أو حفيد أختك";
-        if (level === 3) return "ابن حفيد أخيك أو ابن حفيد أختك";
-        return `من نسل أخيك أو أختك (المستوى ${ordinalArabic(level)})`;
-      }
-
-      function uncleLabel(level){
-        if (level === 1) return "عمك أو خالك";
-        if (level === 2) return "عم أبيك أو خال أبيك";
-        if (level === 3) return "عم جدك أو خال جدك";
-        if (level === 4) return "عم جد أبيك أو خال جد أبيك";
-        if (level === 5) return "عم الجد الأعلى أو خاله";
-        return `قريبك من طبقة الأعمام/الأخوال الأعلى (المستوى ${ordinalArabic(level)})`;
-      }
-
-      function cousinBaseLabel(cousinLevel){
-        if (cousinLevel === 1) return "ابن عمك أو ابن خالك";
-        if (cousinLevel === 2) return "ابن عم أبيك أو ابن خال أبيك";
-        if (cousinLevel === 3) return "ابن عم جدك أو ابن خال جدك";
-        if (cousinLevel === 4) return "ابن عم جد أبيك أو ابن خال جد أبيك";
-        if (cousinLevel === 5) return "ابن عم الجد الأعلى أو ابن خاله";
-        return `قريبك من أبناء العمومة/الخؤولة في المستوى ${ordinalArabic(cousinLevel)}`;
-      }
-
-      function descendantOfCousinLabel(cousinLevel, generationsBelowCousin){
-        const base = cousinBaseLabel(cousinLevel);
-        if (generationsBelowCousin === 1) return `ولد ${base}`;
-        if (generationsBelowCousin === 2) return `حفيد ${base}`;
-        if (generationsBelowCousin === 3) return `ابن حفيد ${base}`;
-        return `من نسل ${base}`;
-      }
-
-      function ascendantOfCousinLabel(cousinLevel, ancestorGeneration){
-        if (cousinLevel === 1) {
-          if (ancestorGeneration === 1) return "ابن عم أبيك أو ابن خال أبيك";
-          if (ancestorGeneration === 2) return "ابن عم جدك أو ابن خال جدك";
-          if (ancestorGeneration === 3) return "ابن عم جد أبيك أو ابن خال جد أبيك";
-          return `قريبك من طبقة أبناء عمومة الأصول الأعلى (المستوى ${ordinalArabic(ancestorGeneration)})`;
-        }
-        if (cousinLevel === 2) {
-          if (ancestorGeneration === 1) return "ابن عم جدك أو ابن خال جدك";
-          if (ancestorGeneration === 2) return "ابن عم جد أبيك أو ابن خال جد أبيك";
-        }
-        return `قريبك من الطبقة الأعلى المرتبطة بـ ${cousinBaseLabel(cousinLevel)}`;
-      }
-
-      const pathA = lineageToRoot(idA);
-      const pathB = lineageToRoot(idB);
+      const pathA = getLineage(idA) || [];
+      const pathB = getLineage(idB) || [];
+      const isFemale = id => inferGender(id) === "f";
+      const word = (id, male, female) => (isFemale(id) ? female : male);
 
       let i = 0;
       while (i < pathA.length && i < pathB.length && pathA[i] === pathB[i]) i++;
@@ -5962,66 +6049,66 @@ function relationBetweenDeep(idA, idB) {
       const common = pathA[i - 1] || null;
       const upA = pathA.length - i;
       const upB = pathB.length - i;
+      const ancestorOfA = n => pathA[pathA.length - 1 - n]; // 1 = الأب أو الأم، 2 = الجد أو الجدة...
 
-      let label = "قريبك";
-      let explanation = "";
-      let summary = "";
+      // أصلك على بعد n أجيال، مضافًا إليه: "أبيك"، "جدتك"، "جد أبيك"
+      function ancestorPhrase(n) {
+        const id = ancestorOfA(n);
+        if (n === 1) return word(id, "أبيك", "أمك");
+        if (n === 2) return word(id, "جدك", "جدتك");
+        return word(id, "جد ", "جدة ") + ancestorPhrase(n - 2);
+      }
+
+      // الشخص الثاني من ذرية صاحب العبارة: "ابن عمك"، "حفيدة أخيك"، "ابن حفيد خالتك"
+      function descendantPhrase(depth, anchor, position = pathB.length - 1) {
+        if (depth === 0) return anchor;
+        const id = pathB[position];
+        if (depth === 1) return word(id, "ابن", "بنت") + anchor;
+        if (depth === 2) return word(id, "حفيد", "حفيدة") + anchor;
+        return depth % 2
+          ? word(id, "ابن ", "بنت ") + descendantPhrase(depth - 1, anchor, position - 1)
+          : word(id, "حفيد ", "حفيدة ") + descendantPhrase(depth - 2, anchor, position - 2);
+      }
+
+      const pronoun = word(idB, "هو", "هي");
+      const nameA = getCompactName(idA);
+      const nameB = getCompactName(idB);
+      const commonName = common && people[common] ? getCompactName(common) : "غير معروف";
+      let label;
+      let explanation;
+      let summary = `الأصل المشترك: ${commonName} — المسافة من الأول: ${upA}، ومن الثاني: ${upB}`;
 
       if (idA === idB) {
         label = "نفس الشخص";
-        explanation = `${people[idB]?.name || ""} هو نفس الشخص المختار.`;
+        explanation = `${people[idB]?.name || ""} ${pronoun} نفس الشخص المختار.`;
         summary = "لا توجد قرابة محسوبة لأن الاسمين لشخص واحد.";
       } else if (upA === 0) {
-        label = descLabel(upB);
-        explanation = `${getCompactName(idB)} هو ${label} بالنسبة إلى ${getCompactName(idA)}.`;
+        label = descendantPhrase(upB, "ك").replace(/حفيدةك$/, "حفيدتك");
+        explanation = `${nameB} ${pronoun} ${label} بالنسبة إلى ${nameA}.`;
         summary = `علاقة مباشرة نازلة بمقدار ${upB} جيل.`;
       } else if (upB === 0) {
-        label = ascLabel(upA);
-        explanation = `${getCompactName(idB)} هو ${label} بالنسبة إلى ${getCompactName(idA)}.`;
+        label = upA === 1 ? word(idB, "أبوك", "أمك") : ancestorPhrase(upA);
+        explanation = `${nameB} ${pronoun} ${label} بالنسبة إلى ${nameA}.`;
         summary = `علاقة مباشرة صاعدة بمقدار ${upA} جيل.`;
       } else if (upA === 1 && upB === 1) {
-        label = siblingLabel();
-        const commonName = common && people[common] ? getCompactName(common) : "غير معروف";
-        explanation = `${getCompactName(idB)} هو ${label} بالنسبة إلى ${getCompactName(idA)}، وتشتركان في الأصل ${commonName}.`;
-        summary = `الأصل المشترك: ${commonName} — المسافة من الأول: 1، ومن الثاني: 1`;
-      } else if (upA === 1 && upB >= 2) {
-        label = nephewLabel(upB - 1);
-        const commonName = common && people[common] ? getCompactName(common) : "غير معروف";
-        explanation = `${getCompactName(idB)} هو ${label} بالنسبة إلى ${getCompactName(idA)}، ويلتقي نسبكما عند ${commonName}.`;
-        summary = `الأصل المشترك: ${commonName} — المسافة من الأول: ${upA}، ومن الثاني: ${upB}`;
-      } else if (upA >= 2 && upB === 1) {
-        label = uncleLabel(upA - 1);
-        const commonName = common && people[common] ? getCompactName(common) : "غير معروف";
-        explanation = `${getCompactName(idB)} هو ${label} بالنسبة إلى ${getCompactName(idA)}، ويلتقي نسبكما عند ${commonName}.`;
-        summary = `الأصل المشترك: ${commonName} — المسافة من الأول: ${upA}، ومن الثاني: ${upB}`;
+        label = word(idB, "أخوك", "أختك");
+        explanation = `${nameB} ${pronoun} ${label} بالنسبة إلى ${nameA}، وتشتركان في الأصل ${commonName}.`;
       } else {
-        const minSide = Math.min(upA, upB);
-        const maxSide = Math.max(upA, upB);
-        const cousinLevel = minSide - 1;
-        const removal = maxSide - minSide;
-        const commonName = common && people[common] ? getCompactName(common) : "غير معروف";
-
-        if (removal === 0) {
-          label = cousinBaseLabel(cousinLevel);
-        } else if (upB > upA) {
-          label = descendantOfCousinLabel(cousinLevel, removal);
+        const branchB = pathB[i];             // ابن الأصل المشترك الذي ينحدر منه الشخص الثاني
+        let anchor;
+        if (upA === 1) {
+          anchor = " " + word(branchB, "أخيك", "أختك");
         } else {
-          label = ascendantOfCousinLabel(cousinLevel, removal);
+          const viaFather = !isFemale(pathA[i]); // أخو الأب عم، وأخو الأم خال
+          const uncle = viaFather ? word(branchB, "عم", "عمة") : word(branchB, "خال", "خالة");
+          anchor = " " + (upA === 2 ? uncle.replace(/ة$/, "ت") + "ك" : uncle + " " + ancestorPhrase(upA - 2));
         }
-
-        let note = "";
-        if (/عمك أو خالك|ابن عمك أو ابن خالك|ابن عم أبيك أو ابن خال أبيك|ابن عم جدك أو ابن خال جدك|عم جدك أو خال جدك|الخؤولة|العمومة|خالك|خال/.test(label)) {
-          note = " التفريق النهائي بين جهة العمومة والخؤولة يحتاج بيانات أوضح تفصل جهة الأب عن جهة الأم.";
-        }
-        explanation = `${getCompactName(idB)} هو ${label} بالنسبة إلى ${getCompactName(idA)}، ويلتقي نسبكما عند ${commonName}.${note}`;
-        summary = `الأصل المشترك: ${commonName} — المسافة من الأول: ${upA}، ومن الثاني: ${upB}`;
+        label = descendantPhrase(upB - 1, anchor).trim();
+        explanation = `${nameB} ${pronoun} ${label} بالنسبة إلى ${nameA}، ويلتقي نسبكما عند ${commonName}.`;
       }
 
-      return { common, pathA, pathB, label, explanation, summary, upA, upB };
+      return { common, pathA, pathB, label, pronoun, explanation, summary, upA, upB };
     }
-
-
-    
 
 
     function cloneBranchForSpouse(sourceId, targetParentId) {
@@ -6029,7 +6116,11 @@ function relationBetweenDeep(idA, idB) {
       if (!source || !people[targetParentId]) return null;
       const existing = (people[targetParentId].children || []).find(cid => normalizeArabic(people[cid].name) === normalizeArabic(source.name));
       const newOrExistingId = existing || createPersonNode(source.name, source.note || "");
-      if (!existing) people[targetParentId].children.push(newOrExistingId);
+      if (!existing) {
+        people[targetParentId].children.push(newOrExistingId);
+        // التفاصيل تُنسخ مع الاسم: الجنس والوفاة وسنة الميلاد والصورة
+        ["gender", "deceased", "birthYear", "photo"].forEach(k => { if (source[k]) people[newOrExistingId][k] = source[k]; });
+      }
       (source.children || []).forEach(childId => cloneBranchForSpouse(childId, newOrExistingId));
       return newOrExistingId;
     }
@@ -6057,6 +6148,10 @@ function relationBetweenDeep(idA, idB) {
         alert("لا يمكن النسخ إلى نفس الشخص");
         return;
       }
+      if (getLineage(a).includes(b) || getLineage(b).includes(a)) {
+        alert("لا يمكن النسخ بين شخص وأحد ذريته. اختر الزوجين.");
+        return;
+      }
       const targetParentId = getParentId(b);
       const targetInsertIndex = targetParentId && people[targetParentId]
         ? (people[targetParentId].children || []).indexOf(b)
@@ -6069,20 +6164,25 @@ function relationBetweenDeep(idA, idB) {
       });
       // حفظ الأسماء المنسوخة الجديدة في قاعدة البيانات (كانت تبقى على الجهاز فقط)
       const copiedNewIds = Object.keys(collectSubtreeSnapshot(b)).filter(id => !targetSnapshot[id]);
-      if (!(await persistPeopleIdsToSupabase(copiedNewIds))) {
-        alert("تم النسخ على هذا الجهاز، لكن تعذر حفظه في قاعدة البيانات.");
+      if (!copiedNewIds.length) {
+        alert("لا توجد أسماء جديدة للنسخ، كل الأبناء موجودون عند الشخص الثاني.");
+        return;
       }
-      saveState();
+      if (!(await persistPeopleIdsToSupabase(copiedNewIds))) {
+        removePeopleLocally(copiedNewIds);
+        alert("تعذر حفظ النسخ في قاعدة البيانات، ولم يتغير شيء. سجّل الدخول من جديد ثم حاول.");
+        return;
+      }
       logChange(`نسخ أبناء بين زوجين: ${people[a].name} ← ${people[b].name}`, {
         actionType: "spouse_copy",
         undoable: true,
         targetRootId: b,
         targetParentId,
         targetInsertIndex,
-        snapshot: targetSnapshot
+        copiedIds: copiedNewIds
       });
       alert(`تم نسخ الأبناء (${copied}) بدون حذف الأصل.`);
-      refreshAdminAfterAction('add');
+      await refreshAdminAfterAction('add');
     }
 
 
@@ -6145,7 +6245,34 @@ ${bodyHtml}
       );
     }
 
-    function importBackup(){
+    // أسماء النسخة الاحتياطية الناقصة من الشجرة الحالية أو المختلفة عنها (لا يُحذف أي اسم موجود)
+    function backupPeopleDifferences(backupPeople){
+      if (!backupPeople || typeof backupPeople !== "object" || Array.isArray(backupPeople) || !backupPeople[rootId]) return null;
+      const rows = [];
+      const seen = new Set();
+      let missing = 0, changed = 0;
+      (function walk(id, parentId, order){
+        const raw = backupPeople[id];
+        if (!raw || typeof raw !== "object" || !isSafeId(id) || seen.has(id)) return;
+        seen.add(id);
+        const node = readPersonDetails({ name: cleanPersonText(raw.name), note: cleanPersonText(raw.note) }, {
+          gender: raw.gender, deceased: raw.deceased === true, birth_year: raw.birthYear, photo_path: raw.photo
+        });
+        const row = { id, name: node.name, note: node.note, parent_id: parentId, sort_order: order, ...personDetailColumns(node) };
+        const current = people[id];
+        const same = current && sameJson(
+          { name: row.name, note: row.note, parent_id: row.parent_id, ...personDetailColumns(node) },
+          { name: current.name || "", note: current.note || "", parent_id: getParentId(id), ...personDetailColumns(current) }
+        );
+        if (!current) missing += 1;
+        else if (!same) changed += 1;
+        if (!same && row.name) rows.push(row);
+        (Array.isArray(raw.children) ? raw.children : []).forEach((cid, i) => walk(cid, id, i));
+      })(rootId, null, 0);
+      return { rows, missing, changed, total: seen.size };
+    }
+
+    async function importBackup(){
       const raw = (document.getElementById("backupImport")?.value || "").trim();
       if (!raw) return alert("الصق محتوى ملف النسخة الاحتياطية أولًا.");
       let payload;
@@ -6155,7 +6282,20 @@ ${bodyHtml}
           || (!incoming.settings && !incoming.statuses && !incoming.changeLog)) {
         return alert("الملف لا يحتوي نسخة احتياطية معروفة.");
       }
-      if (!confirm("سيتم استبدال حالات الفروع والأرشيف والإعدادات والمعلومات المعتمدة بمحتوى النسخة. هل تريد المتابعة؟")) return;
+      const names = backupPeopleDifferences(payload.people);
+      const namesText = !names ? "النسخة لا تحتوي أسماء الشجرة. "
+        : names.rows.length ? "سترجع الأسماء من النسخة: " + names.missing + " ناقص و" + names.changed + " مختلف، ولن يُحذف أي اسم موجود. "
+        : "الأسماء مطابقة للنسخة (" + names.total + "). ";
+      if (!confirm(namesText + "وسيتم استبدال حالات الفروع والأرشيف والإعدادات والمعلومات المعتمدة بمحتوى النسخة. هل تريد المتابعة؟")) return;
+      if (names && names.rows.length) {
+        const res = peopleTableAvailable
+          ? await supabaseClient.from("people").upsert(names.rows, { onConflict: "id" }).select("id")
+          : { error: { message: "people table unavailable" } };
+        if (res.error || !Array.isArray(res.data) || res.data.length !== names.rows.length) {
+          console.warn("Backup names import failed.", res.error);
+          return alert("تعذر إرجاع الأسماء في قاعدة البيانات، ولم يتغير شيء. سجّل الدخول من جديد ثم حاول.");
+        }
+      }
       delete incoming.adminPassword;
       appState = {
         ...defaultState(),
@@ -6165,9 +6305,9 @@ ${bodyHtml}
       if (payload.approvedInfo && typeof payload.approvedInfo === "object" && !Array.isArray(payload.approvedInfo)) {
         saveApprovedPersonInfoStore(payload.approvedInfo);
       }
-      logChange("استيراد نسخة احتياطية");
-      alert("تم الاستيراد.");
-      refreshAdminAfterAction("backup");
+      logChange("استيراد نسخة احتياطية" + (names && names.rows.length ? " وإرجاع " + names.rows.length + " من الأسماء" : ""));
+      alert(names && names.rows.length ? "تم الاستيراد، ورجع " + names.rows.length + " من الأسماء." : "تم الاستيراد.");
+      await refreshAdminAfterAction("backup");
     }
 
     // لا تُستبدل الروابط العميقة (#person= / #about ...) عند أول فتح
@@ -6418,11 +6558,11 @@ function showQuickRelationResult(idA, idB){
     box.innerHTML = `<div class="list-item">تعذر حساب صلة القرابة بين الاسمين.</div>`;
   } else {
     const commonName = result.common && people[result.common] ? getCompactName(result.common) : 'غير معروف';
-    const pathA = (result.pathA || getLineage(idA) || []).map(id => people[id]?.name || '').filter(Boolean).reverse().slice(0,5).join(' ');
-    const pathB = (result.pathB || getLineage(idB) || []).map(id => people[id]?.name || '').filter(Boolean).reverse().slice(0,5).join(' ');
+    const pathA = buildSimpleLineageFromPerson(idA);
+    const pathB = buildSimpleLineageFromPerson(idB);
     box.innerHTML = `
       <div class="list-item" style="margin-top:10px; line-height:2;">
-        <strong>النتيجة:</strong> ${escapeHtml(getCompactName(idB))} هو ${escapeHtml(result.label || 'قريبك')} بالنسبة إلى ${escapeHtml(getCompactName(idA))}<br>
+        <strong>النتيجة:</strong> ${escapeHtml(getCompactName(idB))} ${escapeHtml(result.pronoun || 'هو')} ${escapeHtml(result.label || 'قريبك')} بالنسبة إلى ${escapeHtml(getCompactName(idA))}<br>
         ${result.explanation ? `<strong>الشرح:</strong> ${escapeHtml(result.explanation)}<br>` : ''}
         <strong>الأصل المشترك:</strong> ${escapeHtml(commonName)}<br>
         ${result.summary ? `<strong>الملخص:</strong> ${escapeHtml(result.summary)}<br>` : ''}<br>
@@ -6472,6 +6612,10 @@ function getCurrentAdminPermissions(){
     canViewAdmin: false,
     canManageAll: false
   };
+}
+
+function firstAllowedAdminTab(){
+  return canAccessAdminTab("overview") ? "overview" : (getCurrentAdminPermissions().tabs[0] || "overview");
 }
 
 function canAccessAdminTab(name){
@@ -6571,9 +6715,9 @@ function canAccessAdminTab(name){
     if (getCurrentAdminPermissions().role === "editor_admin") {
       // force allowed tab
       const active = page.querySelector(".admin-section.active");
-      if (active && !["admin-overview","admin-requests","admin-add","admin-info"].includes(active.id)) {
+      if (active && !canAccessAdminTab(active.id.replace("admin-", ""))) {
         document.querySelectorAll(".admin-section").forEach(s => s.classList.remove("active"));
-        const fallback = document.getElementById("admin-overview");
+        const fallback = document.getElementById("admin-" + firstAllowedAdminTab());
         if (fallback) fallback.classList.add("active");
       }
 
@@ -6648,7 +6792,7 @@ function openRequestReadModalByData(_id, r){
     ${r.sender_name ? `<div><strong>المرسل:</strong> ${escapeHtml(r.sender_name)}</div>` : ""}
     ${r.child_name ? `<div><strong>الاسم المستهدف:</strong> ${escapeHtml(r.child_name)}</div>` : ""}
     ${src ? `<div><strong>المصدر:</strong> ${escapeHtml(src)}</div>` : ""}
-    ${r.children_text && r.children_text !== "INFO_SHARE" ? `<div><strong>الأبناء المقترحون:</strong> ${escapeHtml(r.children_text)}</div>` : ""}
+    ${r.children_text && r.children_text !== "INFO_SHARE" ? `<div><strong>الأبناء المقترحون:</strong> ${escapeHtml(String(r.children_text).trim().replace(/\s*\n+\s*/g, "، "))}</div>` : ""}
     ${main ? `<div class="subbox" style="margin-top:10px;white-space:pre-line;max-height:45vh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;">${escapeHtml(main)}</div>` : ""}
     <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn-ok" onclick="markSupabaseRequestDone(${jsArg(r.id)}); closeRequestReadModal();">${r.children_text === "INFO_SHARE" ? "اعتماد القصة/المعلومة" : "اعتماد"}</button>
@@ -6718,6 +6862,22 @@ function collectSubtreeSnapshot(rootId){
   return nodes;
 }
 
+// يزيل أسماء محددة من الشجرة المعروضة (لا يلمس قاعدة البيانات)
+function removePeopleLocally(ids){
+  const gone = new Set(ids);
+  Object.keys(people).forEach(id => {
+    if (!gone.has(id)) people[id].children = (people[id].children || []).filter(cid => !gone.has(cid));
+  });
+  gone.forEach(id => { delete people[id]; });
+}
+
+// عملية في الأرشيف انتهت (تم التراجع عنها أو حُسمت): يختفي زر "تراجع" منها
+function closeArchiveEntries(match){
+  [appState.masterArchive, appState.changeLog].forEach(list => {
+    (list || []).forEach(x => { if (x && x.undoable && match(x)) x.undoable = false; });
+  });
+}
+
 function removeSubtreeNodes(rootId){
   if(!rootId || !people[rootId]) return;
   const parentId = getParentId(rootId);
@@ -6737,7 +6897,7 @@ function removeSubtreeNodes(rootId){
 // يعيد تحميل صفحة الإدارة ثم يفتح نفس التبويب (كان يرجع لصفحة الشجرة وتبويب الرئيسية)
 async function refreshAdminAfterAction(tabName = "overview") {
   await showAdminPage();
-  if (currentView === "admin") switchAdminTab(tabName);
+  if (currentView === "admin") switchAdminTab(canAccessAdminTab(tabName) ? tabName : firstAllowedAdminTab());
 }
 
 async function undoArchiveAction(entryId){
@@ -6745,15 +6905,19 @@ async function undoArchiveAction(entryId){
   if(idx === -1){ alert("عملية الأرشيف غير موجودة"); return; }
   const item = appState.masterArchive[idx];
   if(!item || !item.undoable){ alert("هذه العملية غير قابلة للتراجع"); return; }
+  const closeEntry = () => closeArchiveEntries(x => x.id === entryId);
 
   if(item.actionType === "rename"){
     if(people[item.personId]){
       const currentName = people[item.personId].name;
-      people[item.personId].name = item.oldName;
-      if (peopleTableAvailable) {
-        const res = await supabaseClient.from("people").update({ name: item.oldName }).eq("id", item.personId);
-        if (res && res.error) console.warn("Supabase rename undo failed.", res.error);
+      const res = await supabaseClient.from("people").update({ name: item.oldName }).eq("id", item.personId).select("id");
+      if (res.error || !Array.isArray(res.data) || !res.data.length) {
+        console.warn("Supabase rename undo failed.", res.error);
+        alert("تعذر التراجع في قاعدة البيانات");
+        return;
       }
+      people[item.personId].name = item.oldName;
+      closeEntry();
       logChange("تراجع عن تعديل اسم: " + currentName + " ← " + item.oldName, {undoable:false});
       saveState();
       alert("تم التراجع عن تعديل الاسم");
@@ -6769,18 +6933,18 @@ async function undoArchiveAction(entryId){
       alert("لا يمكن التراجع لأن الاسم لم يعد موجودًا");
       return;
     }
-    if (peopleTableAvailable) {
-      const b = item.before;
-      const res = await supabaseClient.from("people")
-        .update({ name: b.name, gender: b.gender || null, deceased: !!b.deceased, birth_year: b.birthYear || null, photo_path: b.photo || null })
-        .eq("id", item.personId);
-      if (res && res.error) {
-        console.warn("Supabase details undo failed.", res.error);
-        alert("تعذر التراجع في قاعدة البيانات");
-        return;
-      }
+    const b = item.before;
+    const res = await supabaseClient.from("people")
+      .update({ name: b.name, gender: b.gender || null, deceased: !!b.deceased, birth_year: b.birthYear || null, photo_path: b.photo || null })
+      .eq("id", item.personId)
+      .select("id");
+    if (res.error || !Array.isArray(res.data) || !res.data.length) {
+      console.warn("Supabase details undo failed.", res.error);
+      alert("تعذر التراجع في قاعدة البيانات");
+      return;
     }
     applyPersonFields(item.personId, item.before);
+    closeEntry();
     logChange("تراجع عن تعديل بيانات: " + item.before.name, {undoable:false});
     alert("تم التراجع عن تعديل البيانات");
     refreshAdminAfterAction("archive");
@@ -6788,7 +6952,15 @@ async function undoArchiveAction(entryId){
   }
 
   if(item.actionType === "pending_delete"){
+    if(!(appState.pendingDeleteRequests || []).some(x => x && x.id === item.pendingDeleteId)){
+      closeEntry();
+      saveState();
+      alert("هذا الطلب انتهى من قبل: إما تأكد حذفه أو رجع الاسم. لإرجاع اسم محذوف اضغط «تراجع» في سطر «تأكيد حذف نهائي».");
+      refreshAdminAfterAction("archive");
+      return;
+    }
     restoreDeletedSnapshot(item);
+    closeEntry();
     if(Array.isArray(appState.pendingDeleteRequests)){
       appState.pendingDeleteRequests = appState.pendingDeleteRequests.filter(x => x.id !== item.pendingDeleteId);
     }
@@ -6800,10 +6972,24 @@ async function undoArchiveAction(entryId){
   }
 
   if(item.actionType === "confirmed_delete"){
+    if(!item.parentId || !people[item.parentId]){
+      alert("تعذر الإرجاع لأن الأب غير موجود في الشجرة. أرجع الأب أولًا.");
+      return;
+    }
+    if(people[item.personId]){
+      closeEntry();
+      saveState();
+      alert("الاسم موجود في الشجرة من قبل.");
+      refreshAdminAfterAction("archive");
+      return;
+    }
     restoreDeletedSnapshot(item);
     if (!(await persistPeopleIdsToSupabase(Object.keys(item.snapshot || {})))) {
-      alert("تم الإرجاع على هذا الجهاز، لكن تعذر حفظه في قاعدة البيانات.");
+      removeSubtreeNodes(item.personId);
+      alert("تعذر حفظ الإرجاع في قاعدة البيانات، ولم يتغير شيء.");
+      return;
     }
+    closeEntry();
     logChange("تراجع عن حذف نهائي: " + (item.rootName || item.personId), {undoable:false});
     saveState();
     alert("تم إرجاع المحذوف بعد التراجع");
@@ -6812,16 +6998,24 @@ async function undoArchiveAction(entryId){
   }
 
   if(item.actionType === "spouse_copy"){
-    if(item.targetRootId && item.snapshot){
-      const copiedIdsToRemove = Object.keys(collectSubtreeSnapshot(item.targetRootId)).filter(id => !item.snapshot[id]);
-      await deletePeopleIdsFromSupabase(copiedIdsToRemove);
-      removeSubtreeNodes(item.targetRootId);
-      restoreDeletedSnapshot({
-        personId: item.targetRootId,
-        parentId: item.targetParentId,
-        insertIndex: item.targetInsertIndex,
-        snapshot: item.snapshot
-      });
+    if(Array.isArray(item.copiedIds)){
+      const copied = new Set(item.copiedIds);
+      const existing = item.copiedIds.filter(id => people[id]);
+      // اسم منسوخ أُضيف تحته اسم جديد بعد النسخ يبقى، حتى لا يضيع الجديد
+      const onlyCopies = id => (people[id]?.children || []).every(cid => copied.has(cid) && onlyCopies(cid));
+      const removable = existing.filter(onlyCopies);
+      const kept = existing.length - removable.length;
+      if(!removable.length){
+        alert("لا توجد أسماء منسوخة يمكن حذفها.");
+        return;
+      }
+      if(!confirm("سيُحذف " + removable.length + " من الأسماء المنسوخة" + (kept ? "، ويبقى " + kept + " لأن تحتها أسماء أُضيفت بعد النسخ" : "") + ". الأسماء التي أضفتها بنفسك لن تُحذف. هل تريد المتابعة؟")) return;
+      if(!(await deletePeopleIdsFromSupabase(removable))){
+        alert("تعذر التراجع في قاعدة البيانات، ولم يتغير شيء.");
+        return;
+      }
+      removePeopleLocally(removable);
+      closeEntry();
       logChange("تراجع عن نسخ الأبناء بين الزوجين", {undoable:false});
       saveState();
       alert("تم التراجع عن النسخ");
@@ -6843,6 +7037,7 @@ async function undoArchiveAction(entryId){
     arr[item.index] = JSON.parse(JSON.stringify(item.oldEntry));
     store[item.personId] = arr;
     setApprovedPersonInfoStore(store);
+    closeEntry();
     logChange("تراجع عن تعديل معلومة: " + (item.oldEntry?.title || "بدون عنوان"), {undoable:false});
     alert("تم التراجع عن تعديل المعلومة");
     refreshAdminAfterAction("archive");
@@ -6856,6 +7051,7 @@ async function undoArchiveAction(entryId){
     arr.splice(idx, 0, JSON.parse(JSON.stringify(item.deletedEntry)));
     store[item.personId] = arr;
     setApprovedPersonInfoStore(store);
+    closeEntry();
     logChange("تراجع عن حذف معلومة: " + (item.deletedEntry?.title || "بدون عنوان"), {undoable:false});
     alert("تم إرجاع المعلومة المحذوفة");
     refreshAdminAfterAction("archive");
@@ -6900,8 +7096,12 @@ async function confirmPendingDeleteCore(id){
         const { data, error } = await supabaseClient.from("people").delete().in("id", ids).select("id");
         if(error || !Array.isArray(data) || !data.length){
           if (error) console.error(error);
-          alert("تعذر الحذف من قاعدة البيانات، لم يتم تأكيد الحذف.");
-          return false;
+          // ربما حُذف من قبل (مع أبيه أو من جهاز آخر): نتأكد قبل أن نعتبره فشلًا
+          const left = error ? null : await supabaseClient.from("people").select("id").in("id", ids);
+          if(!left || left.error || !Array.isArray(left.data) || left.data.length){
+            alert("تعذر الحذف من قاعدة البيانات، لم يتم تأكيد الحذف.");
+            return false;
+          }
         }
       }
     }catch(e){
@@ -6911,7 +7111,9 @@ async function confirmPendingDeleteCore(id){
     }
   }
 
-  appState.pendingDeleteRequests.splice(idx,1);
+  const position = appState.pendingDeleteRequests.findIndex(x => x.id === id);
+  if(position !== -1) appState.pendingDeleteRequests.splice(position,1);
+  closeArchiveEntries(x => x.actionType === "pending_delete" && x.pendingDeleteId === id);
   logChange("تأكيد حذف نهائي: " + (item.rootName || item.personId), {
     actionType: "confirmed_delete",
     undoable: true,
@@ -6939,6 +7141,7 @@ function rejectPendingDelete(id){
   const item = appState.pendingDeleteRequests[idx];
   restoreDeletedSnapshot(item);
   appState.pendingDeleteRequests.splice(idx,1);
+  closeArchiveEntries(x => x.actionType === "pending_delete" && x.pendingDeleteId === id);
   logChange("رفض حذف وإرجاع الاسم/الفرع: " + (item.rootName || item.personId));
   saveState();
   alert("تم إرجاع الاسم/الفرع المحذوف");
@@ -7127,11 +7330,6 @@ document.addEventListener("input", function(e){
     return;
   }
 });
-
-document.addEventListener("blur", function(e){
-  const details = e.target.closest("#reqDetails");
-  if (details) syncBatchTextareaToBuilder();
-}, true);
 </script>
 
 
@@ -7164,7 +7362,7 @@ document.addEventListener("click", function(e){
 
   const NAME_CANONICAL_MAP = {
     "احمد": "أحمد",
-    "عاشه": "عاشة",
+    "عاشه": "عائشة",
     "عائشه": "عائشة",
     "فاطمه": "فاطمة",
     "امنه": "آمنة",
@@ -7283,8 +7481,8 @@ document.addEventListener("click", function(e){
       if (input.__mujainiUpdate18Bound) return;
       input.__mujainiUpdate18Bound = true;
 
+      // عند الخروج من الخانة فقط: التصحيح أثناء الكتابة كان يمسح المسافة بين الاسمين
       const handler = () => normalizeInputValue(input);
-      input.addEventListener("input", handler, true);
       input.addEventListener("change", handler, true);
       input.addEventListener("blur", handler, true);
       handler();
@@ -7354,7 +7552,7 @@ document.addEventListener("click", function(e){
 
   const NAME_CANONICAL_MAP = {
     "احمد": "أحمد",
-    "عاشه": "عاشة",
+    "عاشه": "عائشة",
     "عائشه": "عائشة",
     "فاطمه": "فاطمة",
     "امنه": "آمنة",
@@ -7503,6 +7701,21 @@ document.addEventListener("click", function(e){
   // تُستدعى من initApp بعد كل تحميل للبيانات (محلي ثم Supabase)
   window.normalizeMujainiExistingNames = normalizeExistingPeopleNames;
 })();
+</script>
+
+<script id="single-run-actions">
+// الضغط مرتين على زر الحفظ أو الإرسال ينفّذ العملية مرة واحدة
+["markSupabaseRequestDone", "adminAddPerson", "executeSpouseCopy", "importBackup", "undoArchiveAction",
+ "confirmPendingDelete", "submitAddRequest", "submitPublicMessage", "submitShareInfo"].forEach(function(name){
+  const original = window[name];
+  let running = false;
+  window[name] = async function(){
+    if (running) return;
+    running = true;
+    try { return await original.apply(this, arguments); }
+    finally { running = false; }
+  };
+});
 </script>
 
   </body>
