@@ -592,6 +592,44 @@
   .me-sub{font-size:14px;line-height:1.8;color:var(--on-dark)}
   .me-actions{display:flex;flex-wrap:wrap;gap:8px}
 
+  /* شاشة الاسم الرباعي */
+  .welcome-box{max-width:460px;text-align:center;padding-top:18px}
+  .welcome-emblem{display:block;margin:0 auto 8px;border-radius:50%;border:2px solid var(--gold-bright)}
+  .welcome-title{font-family:var(--font-display);font-size:26px;font-weight:700;line-height:1.5;color:var(--main)}
+  .welcome-text{margin:4px 0 12px;font-size:15px;line-height:1.9;color:var(--text)}
+  .welcome-lineage{margin:8px 0 2px;font-family:var(--font-display);font-size:22px;line-height:1.8;color:var(--text)}
+  .welcome-input{text-align:center;font-size:18px}
+  .welcome-error{min-height:8px;margin:6px 0;font-size:13.5px;line-height:1.8;color:#a12a2a}
+  .welcome-main{width:100%;margin-top:4px}
+  .welcome-note{margin-top:12px;font-size:12.5px;line-height:1.8;color:var(--muted)}
+  .welcome-skip{margin-top:6px;padding:8px 12px;font-size:13.5px;color:var(--muted);background:none;border:0;text-decoration:underline;text-underline-offset:4px}
+  .welcome-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .welcome-actions button{flex:1 1 130px}
+  .welcome-box .whoami-results{text-align:start;margin-bottom:12px}
+
+  /* أخبار العائلة */
+  .news-box{
+    margin-top:16px;
+    padding:14px 16px 16px;
+    background:var(--card);
+    border:1px solid var(--accent-line);
+    border-radius:var(--radius);
+  }
+  .news-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .news-head h3{margin:0;font-family:var(--font-display);font-size:22px;color:var(--main)}
+  .news-list{display:grid;gap:8px}
+  .news-item{padding:10px 14px;background:var(--surface);border:1px solid var(--line);border-right:4px solid var(--gold-bright);border-radius:12px}
+  .news-item.is-death{border-right-color:#6b7480}
+  .news-item.is-other{border-right-color:var(--main)}
+  .news-meta{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)}
+  .news-meta b{color:var(--gold)}
+  .news-item.is-death .news-meta b{color:#545d68}
+  .news-body{margin-top:2px;font-size:15.5px;line-height:1.9;white-space:pre-line;overflow-wrap:anywhere;color:var(--text)}
+  .news-more{width:100%;margin-top:10px}
+  .visitors-stats{margin:0 0 12px}
+  .visitor-badge{display:inline-block;margin-inline-start:6px;padding:3px 10px 1px;font-size:12px;border-radius:999px;background:var(--soft);color:var(--text)}
+  .visitor-badge.is-installed{background:var(--main);color:var(--gold-light)}
+
   /* نتيجة صلة القرابة: الجواب ثم الطريق بين الاسمين */
   .rel-answer{
     margin:4px 0 10px;
@@ -1063,6 +1101,8 @@
     <div class="stats-strip" id="infoBar"></div>
     <div class="cards" id="content"></div>
 
+    <div class="news-box hidden" id="newsBox"></div>
+
     <div class="messages-box" style="margin-top:16px;padding:16px;">
       <h3 style="margin:0 0 12px;color:var(--main);">💬 ملاحظات ومقترحات</h3>
       <div class="top-note">يمكنك إرسال ملاحظة أو شكر أو تصحيح أو اقتراح. الاسم اختياري.</div>
@@ -1137,6 +1177,36 @@
           <button class="btn-soft" onclick="closeShareInfoFormModal()">إغلاق</button>
           <button class="btn-main" onclick="submitShareInfo()">إرسال للمراجعة</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="welcomeModal">
+    <div class="modal-box welcome-box">
+      <img class="welcome-emblem" src="emblem.webp" alt="" width="76" height="76" />
+      <div id="welcomeBody"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="newsFormModal">
+    <div class="modal-box" style="max-width:560px;">
+      <div class="modal-title">خبر جديد للعائلة</div>
+      <div class="modal-text">يظهر الخبر للجميع بعد أن تعتمده الإدارة.</div>
+      <div class="note-form">
+        <select class="field" id="newsKind" aria-label="نوع الخبر">
+          <option value="birth">مولود جديد</option>
+          <option value="wedding">زواج</option>
+          <option value="death">وفاة</option>
+          <option value="other">خبر آخر</option>
+        </select>
+        <textarea class="textarea" id="newsText" maxlength="1000" placeholder="مثال: رُزق محمد بن علي بن حسن بمولود سمّاه خالد"></textarea>
+        <label class="top-note" for="newsDate" style="margin:0;">تاريخ المناسبة (اختياري)</label>
+        <input class="field" id="newsDate" type="date" />
+        <input class="field" id="newsSender" maxlength="120" placeholder="اسمك (يظهر للإدارة فقط)" />
+      </div>
+      <div class="modal-actions" style="margin-top:12px;">
+        <button class="btn-soft" onclick="closeNewsForm()">إلغاء</button>
+        <button class="btn-main" onclick="submitNews()">إرسال للمراجعة</button>
       </div>
     </div>
   </div>
@@ -3187,6 +3257,8 @@ async function syncPeopleToSupabase() {
       const targetMissing = !!targetId && isSafeId(targetId) && !people[targetId];
       renderQuickBranches();
       routeToHash();
+      setTimeout(offerWelcome, 350);
+      loadNews();
 
       // 2) تحديث من Supabase ثم إعادة الرسم فقط إذا تغيّر شيء
       const [, sharedChanged] = await Promise.all([
@@ -3194,6 +3266,7 @@ async function syncPeopleToSupabase() {
         loadSharedStateFromSupabase(false)
       ]);
       prepareLoadedPeople();
+      syncVisitor();
       if (currentView === "admin") return;
       if (targetMissing && people[targetId]) {
         routeToHash();
@@ -3923,8 +3996,9 @@ function buildSimpleLineageFromPerson(id) {
       if (!box || !people[id]) return;
       box.innerHTML = `
         ${getMeId() === id
-          ? `<button class="btn-soft" onclick="setMe('')">هذا ليس أنا</button>`
-          : `<button class="btn-main" onclick="setMe('${id}')">هذا أنا، احفظ اسمي</button>`}
+          ? `${window.canInstallApp && window.canInstallApp() ? `<button class="btn-main" onclick="installApp()">تثبيت التطبيق</button>` : ""}
+             <button class="btn-soft" onclick="forgetMe()">هذا ليس أنا</button>`
+          : `<button class="btn-main" onclick="openWelcome('${id}')">هذا أنا</button>`}
         <button class="btn-soft" onclick="showPersonPage('${id}')">فتح الصفحة</button>
         <button class="btn-soft" onclick="showTreeDiagram('${id}')">عرض في الشجرة</button>
         <button class="btn-soft" onclick="sharePerson('${id}')">مشاركة</button>`;
@@ -5018,6 +5092,16 @@ function buildSimpleLineageFromPerson(id) {
         .select("*")
         .order("id", { ascending: false });
 
+      const [visitorsRes, newsRes] = await Promise.all([
+        supabaseClient.from("visitors").select("*").order("created_at", { ascending: false }).limit(1000),
+        supabaseClient.from("news").select("*").order("id", { ascending: false }).limit(500)
+      ]);
+      currentAdminVisitors = groupVisitors(visitorsRes.data);
+      const adminExtra = {
+        visitors: visitorsRes.error ? null : currentAdminVisitors,
+        news: newsRes.error ? null : (newsRes.data || [])
+      };
+
       currentAdminRequests = requestsData || [];
 
       page.innerHTML = `
@@ -5032,6 +5116,8 @@ function buildSimpleLineageFromPerson(id) {
             <button onclick="switchAdminTab('overview')">الرئيسية</button>
             <button onclick="switchAdminTab('messages')">الرسائل</button>
             <button onclick="switchAdminTab('requests')">طلبات الإضافة</button>
+            <button onclick="switchAdminTab('visitors')">المسجلون</button>
+            <button onclick="switchAdminTab('news')">الأخبار</button>
             <button onclick="switchAdminTab('add')">إضافة وتعديل</button>
             <button onclick="switchAdminTab('info')">معلومات شاركنا بمعلومة</button>
             <button onclick="switchAdminTab('duplicates')">الكشف والتضارب</button>
@@ -5042,7 +5128,7 @@ function buildSimpleLineageFromPerson(id) {
           </div>
 
           <div id="adminSectionHolder">
-            ${renderAdminSections(requestsData || [], messagesData || [])}
+            ${renderAdminSections(requestsData || [], messagesData || [], adminExtra)}
           </div>
         </div>
       `;
@@ -5050,7 +5136,112 @@ function buildSimpleLineageFromPerson(id) {
       switchAdminTab(firstAllowedAdminTab());
     }
 
-    function renderAdminSections(requestsData = [], messagesData = []) {
+    let currentAdminVisitors = [];
+
+    // الشخص الواحد قد يسجّل من أكثر من جهاز (متصفح ثم تطبيق): سطر واحد لكل شخص
+    function groupVisitors(rows) {
+      const groups = new Map();
+      (Array.isArray(rows) ? rows : []).forEach(row => {
+        const personId = row.person_id && people[row.person_id] ? row.person_id : "";
+        const key = personId || "name:" + normalizeArabic(row.full_name).replace(/\s+/g, " ").trim();
+        const group = groups.get(key) || { name: row.full_name, personId, devices: [], installed: false, first: row.created_at };
+        group.devices.push(row.device_id);
+        group.installed = group.installed || !!row.installed_at;
+        if (row.created_at < group.first) group.first = row.created_at;
+        groups.set(key, group);
+      });
+      return [...groups.values()];
+    }
+
+    function renderVisitorsSection(visitors) {
+      if (!visitors) return `<div class="list-item">تعذر تحميل القائمة. تأكد من الإنترنت ثم أعد فتح الإدارة.</div>`;
+      const installed = visitors.filter(v => v.installed).length;
+      const missing = visitors.filter(v => !v.personId).length;
+      return `
+        <div class="top-note">كل من كتب اسمه عند فتح البرنامج. لا يوجد تحقق من الهوية، فقد يكتب شخص اسم غيره.</div>
+        <div class="stats visitors-stats">
+          <div><b>${visitors.length}</b><span>سجّلوا</span></div>
+          <div><b>${installed}</b><span>نزّلوا التطبيق</span></div>
+          <div><b>${missing}</b><span>غير موجودين في الشجرة</span></div>
+        </div>
+        <div class="list-box">${visitors.length ? visitors.map((v, i) => `
+          <div class="list-item">
+            <strong>${escapeHtml(v.name)}</strong>
+            <span class="visitor-badge${v.installed ? " is-installed" : ""}">${v.installed ? "نزّل التطبيق" : "من المتصفح"}</span><br>
+            <span class="small">${v.personId ? "في الشجرة: " + escapeHtml(buildSimpleLineageFromPerson(v.personId)) : "غير موجود في الشجرة"}</span><br>
+            <span class="small">${escapeHtml(formatArDateSafe(v.first))}</span>
+            <div style="margin-top:8px;"><button class="btn-danger" onclick="deleteVisitor(${i})">حذف</button></div>
+          </div>`).join("") : `<div class="list-item">لم يسجّل أحد بعد. أرسل رابط الموقع للعائلة.</div>`}
+        </div>`;
+    }
+
+    async function deleteVisitor(index) {
+      const visitor = currentAdminVisitors[index];
+      if (!visitor) return;
+      if (!confirm("حذف «" + visitor.name + "» من قائمة المسجلين؟ اسمه في الشجرة لا يتغير.")) return;
+      const { data, error } = await supabaseClient.from("visitors").delete().in("device_id", visitor.devices).select("device_id");
+      if (error || !Array.isArray(data) || !data.length) {
+        if (error) console.error(error);
+        alert("تعذر الحذف");
+        return;
+      }
+      alert("تم الحذف من القائمة");
+      await refreshAdminAfterAction("visitors");
+    }
+
+    function renderNewsSection(news) {
+      if (!news) return `<div class="list-item">تعذر تحميل الأخبار. تأكد من الإنترنت ثم أعد فتح الإدارة.</div>`;
+      const pending = news.filter(n => n.status !== "approved");
+      const approved = news.filter(n => n.status === "approved");
+      const head = n => `<strong>${NEWS_KINDS[newsKind(n)]}</strong>${n.event_date ? " — " + escapeHtml(formatNewsDate(n)) : ""}<br>
+            <span class="small">من: ${escapeHtml(n.sender_name || "بدون اسم")}، ${escapeHtml(formatArDateSafe(n.created_at))}</span>`;
+      return `
+        <h4>بانتظار الاعتماد (${pending.length})</h4>
+        <div class="list-box">${pending.length ? pending.map(n => `
+          <div class="list-item">
+            ${head(n)}
+            <textarea class="textarea" id="newsEdit${Number(n.id)}" maxlength="1000" style="min-height:84px;margin-top:8px;">${escapeHtml(n.body)}</textarea>
+            <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-ok" onclick="approveNews(${Number(n.id)})">اعتماد ونشر</button>
+              <button class="btn-danger" onclick="deleteNews(${Number(n.id)})">حذف</button>
+            </div>
+          </div>`).join("") : `<div class="list-item">لا توجد أخبار بانتظار الاعتماد.</div>`}
+        </div>
+        <h4 style="margin-top:16px;">المنشورة (${approved.length})</h4>
+        <div class="list-box">${approved.length ? approved.map(n => `
+          <div class="list-item">
+            ${head(n)}
+            <div style="margin-top:8px;line-height:1.9;white-space:pre-line;">${escapeHtml(n.body)}</div>
+            <div style="margin-top:8px;"><button class="btn-danger" onclick="deleteNews(${Number(n.id)})">حذف</button></div>
+          </div>`).join("") : `<div class="list-item">لم يُنشر خبر بعد.</div>`}
+        </div>`;
+    }
+
+    async function approveNews(id) {
+      const body = (document.getElementById("newsEdit" + id)?.value || "").trim();
+      if (body.length < 3) return alert("نص الخبر فارغ.");
+      const { data, error } = await supabaseClient.from("news")
+        .update({ body, status: "approved", approved_at: new Date().toISOString() }).eq("id", id).select("id");
+      if (error || !Array.isArray(data) || !data.length) {
+        if (error) console.error(error);
+        return alert("تعذر اعتماد الخبر");
+      }
+      logChange("نشر خبر: " + body.slice(0, 60));
+      alert("نُشر الخبر في الصفحة الرئيسية");
+      loadNews();
+      await refreshAdminAfterAction("news");
+    }
+
+    async function deleteNews(id) {
+      if (!confirm("حذف هذا الخبر نهائيًا؟")) return;
+      if (!(await deleteRowConfirmed("news", id))) return alert("تعذر حذف الخبر");
+      logChange("حذف خبر");
+      alert("تم حذف الخبر");
+      loadNews();
+      await refreshAdminAfterAction("news");
+    }
+
+    function renderAdminSections(requestsData = [], messagesData = [], extra = { visitors: [], news: [] }) {
       window.__adminRequestsData = requestsData || [];
       const statusOptions = ["", "مكتمل", "يحتاج مراجعة", "مؤكد", "شفهي"];
       const generationStats = getGenerationStats();
@@ -5074,6 +5265,8 @@ function buildSimpleLineageFromPerson(id) {
                 إجمالي الأفراد: <strong>${totalPeopleCount()}</strong><br>
                 عدد الرسائل: <strong>${messagesData.length}</strong><br>
                 عدد الطلبات: <strong>${requestsData.length}</strong><br>
+                المسجلون: <strong>${extra.visitors ? extra.visitors.length : "؟"}</strong><br>
+                أخبار بانتظار الاعتماد: <strong>${extra.news ? extra.news.filter(n => n.status !== "approved").length : "؟"}</strong><br>
                 ${window.currentAdminRole === "master" ? `طلبات الحذف المعلّقة: <strong>${(appState.pendingDeleteRequests || []).length}</strong><br>` : ""}
                 عدد السجلات في الأرشيف: <strong>${appState.changeLog.length}</strong>
               </div>
@@ -5088,6 +5281,14 @@ function buildSimpleLineageFromPerson(id) {
               </div>
             </div>
           </div>
+        </div>
+
+        <div class="admin-section" id="admin-visitors">
+          <div class="subbox"><h3>المسجلون</h3>${renderVisitorsSection(extra.visitors)}</div>
+        </div>
+
+        <div class="admin-section" id="admin-news">
+          <div class="subbox"><h3>أخبار العائلة</h3>${renderNewsSection(extra.news)}</div>
         </div>
 
         <div class="admin-section" id="admin-messages">
@@ -5361,7 +5562,7 @@ function buildSimpleLineageFromPerson(id) {
 
             <div class="subbox">
               <h3>تنبيهات الجوال</h3>
-              <div class="top-note">يصلك تنبيه على جوالك عند كل طلب إضافة أو رسالة جديدة. نزّل تطبيق ntfy (مجاني) ثم اشترك في اسم الموضوع أدناه. لا تشارك الاسم مع أحد.</div>
+              <div class="top-note">يصلك تنبيه على جوالك عند كل طلب إضافة أو رسالة أو خبر جديد، وعند تسجيل أشخاص جدد. نزّل تطبيق ntfy (مجاني) ثم اشترك في اسم الموضوع أدناه. لا تشارك الاسم مع أحد.</div>
               <div id="notifyTopicBox" class="picker-path">اضغط "إظهار اسم الموضوع".</div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
                 <button class="btn-soft" onclick="loadNotifyTopic()">إظهار اسم الموضوع</button>
@@ -5820,7 +6021,7 @@ function renderQuickBranches() {
   });
 }
 
-// ---- "هذا أنا": الزائر يختار اسمه مرة واحدة، ويُحفظ في جهازه فقط ----
+// ---- "هذا أنا": اسم صاحب هذا الجهاز في الشجرة ----
 const ME_STORAGE_KEY = "mujaini_me_v1";
 let meFallbackId = ""; // إذا منع المتصفح الحفظ يبقى الاختيار حتى إغلاق الصفحة
 
@@ -5836,7 +6037,6 @@ function setMe(id) {
     if (meFallbackId) localStorage.setItem(ME_STORAGE_KEY, meFallbackId);
     else localStorage.removeItem(ME_STORAGE_KEY);
   } catch (e) {}
-  if (meFallbackId) alert("أهلًا " + givenName(people[id].name) + ". افتح صفحة أي شخص وتظهر لك صلته بك.");
   refreshAfterMeChange();
 }
 
@@ -5846,7 +6046,346 @@ function refreshAfterMeChange() {
 }
 
 function chooseMe() {
-  openTreePicker("اختر اسمك", id => setMe(id));
+  openWelcome();
+}
+
+// ---- التسجيل: كل من يفتح البرنامج يكتب اسمه الرباعي مرة واحدة ----
+const VISITOR_STORAGE_KEY = "mujaini_visitor_v1";
+let visitorFallback = null;
+let welcomeName = "";
+
+function isAppInstalled() {
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+
+function getVisitor() {
+  let visitor = visitorFallback;
+  try { visitor = JSON.parse(localStorage.getItem(VISITOR_STORAGE_KEY) || "null") || visitorFallback; } catch (e) {}
+  return visitor && typeof visitor === "object" ? visitor : {};
+}
+
+function saveVisitor(visitor) {
+  visitorFallback = visitor;
+  try { localStorage.setItem(VISITOR_STORAGE_KEY, JSON.stringify(visitor)); } catch (e) {}
+}
+
+function newDeviceId() {
+  if (window.crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 15) | 64;
+  b[8] = (b[8] & 63) | 128;
+  const hex = Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
+}
+
+function registerVisitor(name, personId) {
+  const old = getVisitor();
+  saveVisitor({ device: old.device || newDeviceId(), name, personId: personId || "", installed: !!old.installed || isAppInstalled(), sent: false });
+  if (personId) setMe(personId);
+  else refreshAfterMeChange();
+  return sendVisitor();
+}
+
+// يرسل التسجيل إلى الإدارة، وإذا انقطع الإنترنت يُعاد عند الفتح التالي
+async function sendVisitor() {
+  const visitor = getVisitor();
+  if (!visitor.device || !visitor.name || visitor.sent) return false;
+  try {
+    const { error } = await supabaseClient.rpc("register_visitor", {
+      p_device: visitor.device, p_name: visitor.name, p_person: visitor.personId || null, p_installed: !!visitor.installed
+    });
+    if (error) { console.warn("Registration was not saved.", error); return false; }
+  } catch (e) { console.warn("Registration was not saved.", e); return false; }
+  const latest = getVisitor();
+  if (latest.device === visitor.device && latest.name === visitor.name && latest.personId === visitor.personId) {
+    saveVisitor({ ...latest, sent: latest.installed === visitor.installed });
+  }
+  return true;
+}
+
+function syncVisitor() {
+  const visitor = getVisitor();
+  if (!visitor.name) return;
+  if (isAppInstalled() && !visitor.installed) saveVisitor({ ...visitor, installed: true, sent: false });
+  // سجّل قبل إضافة اسمه، ثم أضافته الإدارة: نعرض عليه اسمه
+  if (!visitor.personId && !document.querySelector(".modal.active")) {
+    const match = matchVisitorName(visitor.name);
+    const found = match.exact && match.results.length === 1 ? match.results[0].id : "";
+    if (found && visitor.askedFor !== found) {
+      saveVisitor({ ...getVisitor(), askedFor: found }); // نسأله عن هذا الاسم مرة واحدة
+      openWelcome(found);
+    }
+  }
+  sendVisitor();
+}
+
+function markAppInstalled() {
+  const visitor = getVisitor();
+  if (!visitor.name || visitor.installed) return;
+  saveVisitor({ ...visitor, installed: true, sent: false });
+  sendVisitor();
+}
+
+// "هذا ليس أنا": يُمسح الاسم من الجهاز ومن قائمة الإدارة
+async function forgetMe() {
+  const visitor = getVisitor();
+  saveVisitor({ skipped: "app" });
+  setMe("");
+  if (!visitor.device) return;
+  try {
+    const { error } = await supabaseClient.rpc("forget_visitor", { p_device: visitor.device });
+    if (error) console.warn("Registration was not removed.", error);
+  } catch (e) { console.warn("Registration was not removed.", e); }
+}
+
+// يطابق الاسم الرباعي مع السلسلة. exact = كل الأسماء المكتوبة طابقت
+function matchVisitorName(name) {
+  let tokens = nameSearchWords(name);
+  const withoutFamily = tokens.filter(t => !SEARCH_FAMILY_WORDS.has(t));
+  if (withoutFamily.length) tokens = withoutFamily;
+  const index = buildSearchIndex();
+  const near = [];
+  for (let n = tokens.length; n >= Math.min(2, tokens.length) && n > 0; n--) {
+    let results = runPeopleSearch(tokens.slice(0, n), index);
+    const perfect = results.filter(r => !r.skipped && r.score === 150 + 100 * (n - 1));
+    if (perfect.length) results = perfect;
+    if (results.length && n === tokens.length) return { results, exact: true };
+    // من فرع الأم: اسم الجد المكتوب غير الموجود في الشجرة، فنجمع من طابق أول اسمين أو ثلاثة
+    results.forEach(r => { if (!near.some(x => x.id === r.id)) near.push(r); });
+  }
+  return { results: near, exact: false };
+}
+
+function firstNameOf(fullName) {
+  const words = String(fullName || "").trim().split(/\s+/);
+  const compound = words[1] && SEARCH_COMPOUND_PREFIXES.has(normalizeArabic(words[0])) && words[1].startsWith("ال");
+  return compound ? words[0] + " " + words[1] : words[0] || "";
+}
+
+function offerWelcome() {
+  const visitor = getVisitor();
+  if (visitor.name || isAdminSession() || currentView === "admin") return;
+  if (document.querySelector(".modal.active")) return;
+  // من تخطّى في المتصفح نسأله مرة واحدة بعد أن ينزّل التطبيق
+  if (visitor.skipped === "app" || (visitor.skipped && !isAppInstalled())) return;
+  openWelcome(getMeId());
+}
+
+function openWelcome(personId = "") {
+  const modal = document.getElementById("welcomeModal");
+  welcomeName = getVisitor().name || "";
+  modal.classList.add("active");
+  if (personId && people[personId]) {
+    if (!welcomeName) welcomeName = getLineage(personId).slice().reverse().slice(0, 4).map(id => givenName(people[id].name)).join(" ");
+    renderWelcomeConfirm(personId);
+  } else {
+    renderWelcomeName();
+  }
+}
+
+function closeWelcome() {
+  document.getElementById("welcomeModal").classList.remove("active");
+}
+
+function skipWelcome() {
+  const visitor = getVisitor();
+  if (!visitor.name) saveVisitor({ ...visitor, skipped: isAppInstalled() ? "app" : "browser" });
+  closeWelcome();
+}
+
+function renderWelcomeName(message = "") {
+  document.getElementById("welcomeBody").innerHTML = `
+    <div class="welcome-title">أهلًا بك في شجرة العائلة</div>
+    <div class="welcome-text">اكتب اسمك الرباعي، ونعرض لك نبذة عنك ومكانك بين أهلك.</div>
+    <input class="field welcome-input" id="welcomeInput" maxlength="120" autocomplete="name" enterkeyhint="go" placeholder="مثل: محمد علي حسن أحمد" value="${escapeHtml(welcomeName)}" />
+    <div class="welcome-error" id="welcomeError" role="alert">${escapeHtml(message)}</div>
+    <button class="btn-main welcome-main" onclick="submitWelcomeName()">متابعة</button>
+    <div class="welcome-note">يصل اسمك إلى إدارة الشجرة لتعرف من سجّل. لا نطلب موقعك ولا رقمك.</div>
+    <button class="welcome-skip" onclick="skipWelcome()">تصفّح بدون تسجيل</button>`;
+  const input = document.getElementById("welcomeInput");
+  input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); submitWelcomeName(); } });
+  if (message || window.matchMedia("(hover: hover)").matches) input.focus();
+}
+
+function submitWelcomeName() {
+  const name = cleanPersonText(document.getElementById("welcomeInput").value).replace(/\s+/g, " ").trim();
+  welcomeName = name;
+  if (nameSearchWords(name).length < 4) {
+    document.getElementById("welcomeError").textContent = name
+      ? "الاسم ناقص. اكتب أربعة أسماء: اسمك، ثم أبوك، ثم جدك، ثم الاسم الرابع أو القبيلة."
+      : "اكتب اسمك أولًا.";
+    document.getElementById("welcomeInput").focus();
+    return;
+  }
+  const match = matchVisitorName(name);
+  if (!match.results.length) renderWelcomeMissing();
+  else if (match.exact && match.results.length === 1) renderWelcomeConfirm(match.results[0].id);
+  else renderWelcomeChoices(match);
+}
+
+function welcomeChoice(result, action) {
+  return `<button onclick="${action}('${result.id}')">
+    <span class="who-line">${renderLineageHighlighted(result.id, result.matched)}</span>
+    <span class="who-meta">${generationLabelShort(getGeneration(result.id))}</span>
+  </button>`;
+}
+
+function renderWelcomeChoices({ results, exact }) {
+  document.getElementById("welcomeBody").innerHTML = `
+    <div class="welcome-title">${exact ? "أي واحد أنت؟" : "هل أنت واحد من هؤلاء؟"}</div>
+    <div class="welcome-text">${exact ? "أكثر من شخص بهذا الاسم. اختر نسبك." : "لم نجد الاسم كاملًا كما كتبته، وهذه أقرب الأسماء."}</div>
+    <div class="whoami-results">${results.slice(0, 12).map(r => welcomeChoice(r, "confirmWelcome")).join("")}</div>
+    <div class="welcome-actions">
+      <button class="btn-soft" onclick="renderWelcomeMissing()">لست منهم</button>
+      <button class="btn-soft" onclick="renderWelcomeName()">تعديل الاسم</button>
+    </div>`;
+}
+
+function renderWelcomeConfirm(id) {
+  document.getElementById("welcomeBody").innerHTML = `
+    <div class="welcome-title">هل هذا أنت؟</div>
+    <div class="welcome-lineage">${renderLineageHighlighted(id)}</div>
+    <div class="welcome-text">${generationLabelShort(getGeneration(id))}</div>
+    <button class="btn-main welcome-main" onclick="confirmWelcome('${id}')">نعم، هذا أنا</button>
+    <div class="welcome-note">يصل اسمك إلى إدارة الشجرة لتعرف من سجّل. لا نطلب موقعك ولا رقمك.</div>
+    <div class="welcome-actions">
+      <button class="btn-soft" onclick="renderWelcomeName()">لا، هذا ليس اسمي</button>
+      <button class="btn-soft" onclick="skipWelcome()">ليس الآن</button>
+    </div>`;
+}
+
+async function confirmWelcome(id) {
+  if (!people[id]) return;
+  closeWelcome();
+  registerVisitor(welcomeName || buildSimpleLineageFromPerson(id), id);
+  await whenHistorySettled(); // خانة النافذة في السجل تتحرر أولًا
+  showWhoAmIProfile(id);
+}
+
+function renderWelcomeMissing() {
+  const parentWords = nameSearchWords(welcomeName).filter(t => !SEARCH_FAMILY_WORDS.has(t)).slice(1);
+  const parents = parentWords.length >= 2 ? matchVisitorName(parentWords.join(" ")).results.slice(0, 6) : [];
+  document.getElementById("welcomeBody").innerHTML = `
+    <div class="welcome-title">اسمك غير موجود في الشجرة بعد</div>
+    <div class="welcome-text">اختر والدك أو والدتك، ونرسل للإدارة طلب إضافة اسمك: <b>${escapeHtml(firstNameOf(welcomeName))}</b></div>
+    ${parents.length ? `<div class="whoami-results">${parents.map(r => welcomeChoice(r, "sendWelcomeRequest")).join("")}</div>` : ""}
+    <button class="btn-main welcome-main" onclick="pickWelcomeParent()">${parents.length ? "اختيار اسم آخر من الشجرة" : "اختيار من الشجرة"}</button>
+    <div class="welcome-actions">
+      <button class="btn-soft" onclick="sendWelcomeRequest('')">والدي غير موجود</button>
+      <button class="btn-soft" onclick="renderWelcomeName()">تعديل الاسم</button>
+    </div>`;
+}
+
+function pickWelcomeParent() {
+  openTreePicker("اختر والدك أو والدتك", id => sendWelcomeRequest(id));
+}
+
+async function sendWelcomeRequest(parentId) {
+  if (parentId) {
+    try {
+      await saveRequestToSupabase({
+        parent_id: parentId, child_name: firstNameOf(welcomeName), children_text: "",
+        sender_name: welcomeName, details: "", status: "pending"
+      });
+    } catch (e) {
+      console.error(e);
+      alert("تعذر إرسال الطلب. تأكد من الإنترنت ثم حاول مرة ثانية.");
+      return;
+    }
+    registerVisitor(welcomeName, "");
+  } else {
+    // بدون والد معروف لا يمكن إنشاء طلب إضافة: يكفي أن يظهر الاسم في قائمة المسجلين
+    if (!(await registerVisitor(welcomeName, ""))) {
+      alert("حُفظ اسمك في جهازك، وسيصل إلى الإدارة عند توفر الإنترنت.");
+      closeWelcome();
+      return;
+    }
+  }
+  closeWelcome();
+  alert("وصل اسمك إلى الإدارة. بعد إضافته في الشجرة تظهر لك نبذتك.");
+}
+
+// ---- أخبار العائلة ----
+const NEWS_CACHE_KEY = "mujaini_news_cache_v1";
+const NEWS_KINDS = { birth: "مولود", wedding: "زواج", death: "وفاة", other: "خبر" };
+let newsItems = [];
+let newsExpanded = false;
+try { newsItems = JSON.parse(localStorage.getItem(NEWS_CACHE_KEY) || "[]") || []; } catch (e) {}
+if (!Array.isArray(newsItems)) newsItems = [];
+
+async function loadNews() {
+  try {
+    const { data, error } = await supabaseClient.from("news")
+      .select("id,kind,body,event_date,status,approved_at").eq("status", "approved")
+      .order("id", { ascending: false }).limit(60);
+    if (error || !Array.isArray(data)) return;
+    newsItems = data;
+    try { localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify(data)); } catch (e) {}
+    renderNews();
+  } catch (e) { console.warn("News were not loaded.", e); }
+}
+
+function formatNewsDate(item) {
+  const raw = item.event_date || String(item.approved_at || "").slice(0, 10);
+  const date = new Date(raw + "T00:00:00Z");
+  return isNaN(date.getTime()) ? "" : date.toLocaleDateString("ar-u-nu-latn", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+function newsKind(item) {
+  return NEWS_KINDS[item.kind] ? item.kind : "other";
+}
+
+function renderNews() {
+  const box = document.getElementById("newsBox");
+  if (!box) return;
+  const shown = newsExpanded ? newsItems : newsItems.slice(0, 3);
+  box.innerHTML = `
+    <div class="news-head">
+      <h3>أخبار العائلة</h3>
+      <button class="btn-soft" onclick="openNewsForm()">أضف خبرًا</button>
+    </div>
+    ${shown.length ? `<div class="news-list">${shown.map(item => `
+      <div class="news-item is-${newsKind(item)}">
+        <div class="news-meta"><b>${NEWS_KINDS[newsKind(item)]}</b><span>${escapeHtml(formatNewsDate(item))}</span></div>
+        <div class="news-body">${escapeHtml(item.body)}</div>
+      </div>`).join("")}</div>`
+      : `<div class="top-note" style="margin:0;">لا توجد أخبار بعد. شاركنا مولودًا جديدًا أو زواجًا أو وفاة.</div>`}
+    ${newsItems.length > 3 ? `<button class="btn-soft news-more" onclick="toggleNews()">${newsExpanded ? "عرض أقل" : "عرض كل الأخبار (" + newsItems.length + ")"}</button>` : ""}`;
+}
+
+function toggleNews() {
+  newsExpanded = !newsExpanded;
+  renderNews();
+}
+
+function openNewsForm() {
+  const sender = document.getElementById("newsSender");
+  if (!sender.value) sender.value = getVisitor().name || "";
+  document.getElementById("newsFormModal").classList.add("active");
+}
+
+function closeNewsForm() {
+  document.getElementById("newsFormModal").classList.remove("active");
+}
+
+async function submitNews() {
+  const body = document.getElementById("newsText").value.trim();
+  if (body.length < 3) { alert("اكتب الخبر أولًا."); return; }
+  const { error } = await supabaseClient.from("news").insert([{
+    kind: document.getElementById("newsKind").value,
+    body,
+    event_date: document.getElementById("newsDate").value || null,
+    sender_name: document.getElementById("newsSender").value.trim()
+  }]);
+  if (error) {
+    console.error(error);
+    alert("تعذر إرسال الخبر. تأكد من الإنترنت ثم حاول مرة ثانية.");
+    return;
+  }
+  document.getElementById("newsText").value = "";
+  document.getElementById("newsDate").value = "";
+  closeNewsForm();
+  alert("وصل الخبر إلى الإدارة، ويظهر للجميع بعد اعتماده.");
 }
 
 // "عمتك"، "حفيد خالك"... أو نص فارغ إذا لم يختر الزائر اسمه
@@ -5901,21 +6440,36 @@ function renderMePanel(id) {
   box.classList.toggle("hidden", id !== rootId);
   if (id !== rootId) return;
   const me = getMeId();
-  box.innerHTML = me ? `
+  const visitor = getVisitor();
+  const install = window.canInstallApp && window.canInstallApp()
+    ? `<button class="btn-soft" onclick="installApp()">تثبيت التطبيق</button>` : "";
+  if (me) {
+    box.innerHTML = `
     <div class="me-text">
       <div class="me-title">أهلًا ${escapeHtml(givenName(people[me].name))}</div>
       <div class="me-sub">${escapeHtml(buildSimpleLineageFromPerson(me))}</div>
     </div>
     <div class="me-actions">
-      <button class="btn-main" onclick="showPersonPage('${me}')">صفحتي</button>
+      <button class="btn-main" onclick="showWhoAmIProfile('${me}')">نبذة عني</button>
       <button class="btn-soft" onclick="showTreeDiagram('${me}')">مكاني في الشجرة</button>
+      ${install}
       <button class="btn-soft" onclick="chooseMe()">تغيير الاسم</button>
-    </div>` : `
+    </div>`;
+  } else if (visitor.name) {
+    box.innerHTML = `
+    <div class="me-text">
+      <div class="me-title">أهلًا ${escapeHtml(firstNameOf(visitor.name))}</div>
+      <div class="me-sub">اسمك عند الإدارة ولم يُضف في الشجرة بعد. بعد إضافته تظهر لك نبذتك.</div>
+    </div>
+    <div class="me-actions">${install}<button class="btn-soft" onclick="chooseMe()">البحث عن اسمي</button></div>`;
+  } else {
+    box.innerHTML = `
     <div class="me-text">
       <div class="me-title">من أنت في الشجرة؟</div>
-      <div class="me-sub">اختر اسمك مرة واحدة، وتظهر لك صلتك بكل شخص تفتح صفحته. الاختيار يبقى في جهازك فقط.</div>
+      <div class="me-sub">اكتب اسمك الرباعي، وتظهر لك نبذة عنك وصلتك بكل شخص تفتح صفحته.</div>
     </div>
-    <div class="me-actions"><button class="btn-main" onclick="chooseMe()">اختيار اسمي</button></div>`;
+    <div class="me-actions"><button class="btn-main" onclick="chooseMe()">تسجيل اسمي</button>${install}</div>`;
+  }
 }
 
 // رأس صفحة الشخص: النسب والصلة والملاحظة والأزرار
@@ -5935,8 +6489,8 @@ function renderPersonHeadDetails(id) {
       <button class="btn-soft" onclick="openLineageModal('${id}')">النسب</button>
       <button class="btn-soft" onclick="showTreeDiagram('${id}')">عرض في الشجرة</button>
       <button class="btn-soft" onclick="sharePerson('${id}')">مشاركة</button>
-      ${me === id ? `<button class="btn-soft" onclick="setMe('')">هذا ليس أنا</button>`
-        : me ? "" : `<button class="btn-main" onclick="setMe('${id}')">هذا أنا</button>`}
+      ${me === id ? `<button class="btn-soft" onclick="forgetMe()">هذا ليس أنا</button>`
+        : me ? "" : `<button class="btn-main" onclick="openWelcome('${id}')">هذا أنا</button>`}
     </div>`;
 }
 
@@ -6036,6 +6590,8 @@ function render(id) {
   renderQuickBranches();
   renderInfoBar(id);
   renderMePanel(id);
+  document.getElementById("newsBox").classList.toggle("hidden", id !== rootId);
+  if (id === rootId) renderNews();
 
   const content = document.getElementById("content");
   const children = people[id].children || [];
@@ -6074,6 +6630,7 @@ function renderSearchResults(keyword) {
   showTreePage();
   document.getElementById("mainPage").classList.remove("is-root");
   document.getElementById("mePanel").classList.add("hidden");
+  document.getElementById("newsBox").classList.add("hidden");
   document.getElementById("title").textContent = "نتائج البحث";
   document.getElementById("breadcrumb").innerHTML = "";
   document.getElementById("quickBranches").innerHTML = "";
@@ -6579,6 +7136,8 @@ ${bodyHtml}
 
     // ---- زر الرجوع يغلق النافذة المفتوحة أولًا، ثم يرجع صفحة ----
     const MODAL_CLOSERS = {
+      welcomeModal: () => closeWelcome(),
+      newsFormModal: () => closeNewsForm(),
       confirmModal: () => closeConfirmModal(true),
       adminPasswordModal: () => closeAdminPassword(),
       addRequestModal: () => closeAddRequestModal(),
@@ -6746,6 +7305,8 @@ ${bodyHtml}
           <label><input type="checkbox" id="perm_add"> الإضافة والتعديل</label><br>
           <label><input type="checkbox" id="perm_info"> معلومات شاركنا بمعلومة</label><br>
           <label><input type="checkbox" id="perm_messages"> الرسائل</label><br>
+          <label><input type="checkbox" id="perm_visitors"> المسجلون</label><br>
+          <label><input type="checkbox" id="perm_news"> أخبار العائلة</label><br>
           <label><input type="checkbox" id="perm_duplicates"> الكشف والمراجعة</label><br>
         </div>
         <button class="btn-main" onclick="saveSecondaryAdminSettings()">حفظ كلمة السر والصلاحيات</button>
@@ -6878,7 +7439,7 @@ function getCurrentAdminPermissions(){
   if (role === "master") {
     return {
       role: "master",
-      tabs: ["overview","messages","requests","add","info","duplicates","stats","archive","backup","settings"],
+      tabs: ["overview","messages","requests","visitors","news","add","info","duplicates","stats","archive","backup","settings"],
       canViewAdmin: true,
       canManageAll: true
     };
@@ -6950,6 +7511,8 @@ function canAccessAdminTab(name){
         "الرئيسية":"overview",
         "الرسائل":"messages",
         "طلبات الإضافة":"requests",
+        "المسجلون":"visitors",
+        "الأخبار":"news",
         "إضافة وتعديل":"add",
         "معلومات شاركنا بمعلومة":"info",
         "الكشف والتضارب":"duplicates",
@@ -7090,7 +7653,7 @@ function openRequestReadModalByData(_id, r){
 function openAdminRoleManageModal(){
   const settings = getSecondaryAdminSettings();
   document.getElementById('secondaryAdminPasswordInput').value = '';
-  ['overview','requests','add','info','messages','duplicates'].forEach(k=>{
+  ['overview','requests','add','info','messages','visitors','news','duplicates'].forEach(k=>{
     const el = document.getElementById('perm_'+k);
     if(el) el.checked = (settings.tabs||[]).includes(k);
   });
@@ -7103,7 +7666,7 @@ function closeAdminRoleManageModal(){
 }
 async function saveSecondaryAdminSettings(){
   if (window.currentAdminRole !== "master") return alert("هذه النافذة للماستر فقط");
-  const tabs = ['overview','requests','add','info','messages','duplicates'].filter(k => document.getElementById('perm_'+k)?.checked);
+  const tabs = ['overview','requests','add','info','messages','visitors','news','duplicates'].filter(k => document.getElementById('perm_'+k)?.checked);
   const password = (document.getElementById('secondaryAdminPasswordInput')?.value || '').trim();
   if (password && password.length < 8) return alert("كلمة سر الأدمن يجب ألا تقل عن 8 أحرف");
 
@@ -7437,8 +8000,8 @@ function rejectPendingDelete(id){
   ensurePendingDeleteDefaults();
 
   const originalRenderAdminSections = window.renderAdminSections;
-  window.renderAdminSections = function(requestsData = [], messagesData = []){
-    let html = originalRenderAdminSections(requestsData, messagesData);
+  window.renderAdminSections = function(requestsData = [], messagesData = [], extra){
+    let html = originalRenderAdminSections(requestsData, messagesData, extra);
     const pending = appState.pendingDeleteRequests || [];
     const section = `
       ${window.currentAdminRole === "master" ? `
@@ -7500,7 +8063,7 @@ function rejectPendingDelete(id){
   // ---- التثبيت كتطبيق والعمل بدون إنترنت ----
   (function(){
     const installBtn = document.getElementById("btnInstallApp");
-    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    const isStandalone = isAppInstalled();
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
     let deferredInstallPrompt = null;
 
@@ -7508,23 +8071,34 @@ function rejectPendingDelete(id){
       e.preventDefault();
       deferredInstallPrompt = e;
       if (installBtn && !isStandalone) installBtn.classList.remove("hidden");
+      refreshInstallButtons();
     });
     // آيفون لا يعرض نافذة تثبيت: نشرح الخطوتين
     if (installBtn && isIos && !isStandalone) installBtn.classList.remove("hidden");
 
-    if (installBtn) installBtn.addEventListener("click", async function(){
+    window.canInstallApp = () => !isStandalone && (!!deferredInstallPrompt || isIos);
+    function refreshInstallButtons() {
+      if (currentView === "tree") renderMePanel(currentPerson);
+      else if (currentView === "whoami-profile") renderWhoAmIActions(currentPerson);
+    }
+
+    window.installApp = async function(){
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
         try { await deferredInstallPrompt.userChoice; } catch (e) {}
         deferredInstallPrompt = null;
-        installBtn.classList.add("hidden");
+        if (installBtn) installBtn.classList.add("hidden");
+        refreshInstallButtons();
         return;
       }
       alert("في سفاري: اضغط زر المشاركة ثم اختر «إضافة إلى الشاشة الرئيسية».");
-    });
+    };
+    if (installBtn) installBtn.addEventListener("click", window.installApp);
     window.addEventListener("appinstalled", function(){
       if (installBtn) installBtn.classList.add("hidden");
+      markAppInstalled();
     });
+    window.addEventListener("online", sendVisitor);
 
     window.addEventListener("offline", function(){
       alert("أنت بدون إنترنت الآن. الشجرة تعمل من آخر نسخة محفوظة في جهازك.");
@@ -8000,7 +8574,8 @@ document.addEventListener("click", function(e){
 <script id="single-run-actions">
 // الضغط مرتين على زر الحفظ أو الإرسال ينفّذ العملية مرة واحدة
 ["markSupabaseRequestDone", "adminAddPerson", "executeSpouseCopy", "importBackup", "undoArchiveAction",
- "confirmPendingDelete", "submitAddRequest", "submitPublicMessage", "submitShareInfo"].forEach(function(name){
+ "confirmPendingDelete", "submitAddRequest", "submitPublicMessage", "submitShareInfo",
+ "submitNews", "sendWelcomeRequest", "approveNews", "deleteNews", "deleteVisitor"].forEach(function(name){
   const original = window[name];
   let running = false;
   window[name] = async function(){
