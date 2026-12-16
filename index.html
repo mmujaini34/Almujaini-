@@ -433,7 +433,7 @@
   .name .nearest{font-family:var(--font-ui);font-size:12px;font-weight:500;color:var(--gold)}
   .name-block{flex:1;min-width:0}
   .card-side{flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-  /* زر تعديل الاسم: يطلب كلمة المرور */
+  /* زر تعديل الاسم: الزائر يقترح، والإدارة تعدّل مباشرة */
   .edit-chip{
     padding:3px 11px 1px;
     border:1px dashed var(--gold-bright);
@@ -596,7 +596,7 @@
   .welcome-box{max-width:460px;text-align:center;padding-top:18px}
   .welcome-emblem{display:block;margin:0 auto 8px;border-radius:50%;border:2px solid var(--gold-bright)}
   .welcome-title{font-family:var(--font-display);font-size:26px;font-weight:700;line-height:1.5;color:var(--main)}
-  .welcome-text{margin:4px 0 12px;font-size:15px;line-height:1.9;color:var(--text)}
+  .welcome-text{text-wrap:pretty;margin:4px 0 12px;font-size:15px;line-height:1.9;color:var(--text)}
   .welcome-lineage{margin:8px 0 2px;font-family:var(--font-display);font-size:22px;line-height:1.8;color:var(--text)}
   .welcome-input{text-align:center;font-size:18px}
   .welcome-error{min-height:8px;margin:6px 0;font-size:13.5px;line-height:1.8;color:#a12a2a}
@@ -606,6 +606,92 @@
   .welcome-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   .welcome-actions button{flex:1 1 130px}
   .welcome-box .whoami-results{text-align:start;margin-bottom:12px}
+
+  /* الخيط: عُقد على خط ذهبي تبيّن أين وصلت (التعريف، ومراحل الطلب) */
+  .thread{display:flex;list-style:none;margin:2px auto 14px;padding:0;max-width:330px}
+  .thread li{position:relative;flex:1;padding-top:22px;text-align:center;font-size:12.5px;line-height:1.6;color:var(--muted)}
+  .thread li::before{content:"";position:absolute;top:4px;right:50%;width:12px;height:12px;margin-right:-6px;border:2px solid var(--gold-bright);border-radius:50%;background:var(--card);box-sizing:border-box;z-index:1}
+  .thread li + li::after{content:"";position:absolute;top:9px;right:-50%;width:100%;height:2px;background:var(--line)}
+  .thread li.is-done::before,.thread li.is-now::before{background:var(--gold-bright)}
+  .thread li.is-now::before{box-shadow:0 0 0 4px var(--accent-soft)}
+  .thread li.is-done + li::after{background:var(--gold-bright)}
+  .thread li.is-now{color:var(--text);font-weight:700}
+  .thread li.is-bad::before{background:#8b2f2f;border-color:#8b2f2f;box-shadow:0 0 0 4px #f1dcd8}
+
+  /* التعريف لأول مرة */
+  .intro-list{list-style:none;margin:6px 0 16px;padding:0;text-align:start}
+  .intro-list li{display:flex;gap:12px;align-items:flex-start;padding:10px 2px;border-bottom:1px solid var(--line)}
+  .intro-list li:last-child{border-bottom:0}
+  .intro-list svg{flex:0 0 26px;width:26px;height:26px;margin-top:3px;fill:none;stroke:var(--gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .intro-list b{display:block;font-size:15.5px;line-height:1.7;color:var(--main)}
+  .intro-list span{display:block;font-size:14px;line-height:1.8;color:var(--text)}
+
+  /* الجرس */
+  .bell-btn{position:relative}
+  .bell-btn svg{width:19px;height:19px;fill:none;stroke:var(--gold-light);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .bell-count{position:absolute;top:-5px;left:-5px;min-width:19px;height:19px;padding:1px 4px 0;border-radius:999px;background:#b23a3a;color:#fff;font:700 11.5px/18px Arial,sans-serif;text-align:center;box-sizing:border-box}
+
+  /* طلباتك وإشعاراتك */
+  .push-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:14px;padding:12px 14px;background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:14px}
+  .push-row p{flex:1 1 200px;margin:0;font-size:14px;line-height:1.8;color:var(--text)}
+  .push-row div{display:flex;gap:8px;flex-wrap:wrap}
+  .update-list{display:grid;gap:10px}
+  .update-item{padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+  .update-item.is-new{border-color:var(--gold-bright);box-shadow:inset -4px 0 0 var(--gold-bright)}
+  .update-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .update-title{font-size:15px;font-weight:700;line-height:1.7;color:var(--text);overflow-wrap:anywhere}
+  .update-state{flex-shrink:0;padding:3px 10px 1px;border-radius:999px;font-size:12.5px;font-weight:700;line-height:1.7;background:var(--soft);color:var(--text)}
+  .update-state.is-approved,.update-state.is-answered{background:#dcebe0;color:#1f5237}
+  .update-state.is-rejected{background:#f4dfda;color:#7b2626}
+  .update-date{font-size:12.5px;color:var(--muted)}
+  .update-reply{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:14.5px;line-height:1.8;white-space:pre-line;overflow-wrap:anywhere}
+
+  /* وصل طلبك */
+  .sent-box{max-width:440px;text-align:center}
+  .sent-what{margin:2px 0 14px;font-size:15.5px;font-weight:700;line-height:1.8;color:var(--text);overflow-wrap:anywhere}
+  .stack-actions{display:grid;gap:8px}
+
+  .form-label{display:block;margin:0 0 -4px;font-size:13.5px;color:var(--muted)}
+  .check-line{display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.8}
+  .check-line input{width:19px;height:19px}
+  .text-link{padding:6px 4px;border:0;background:none;color:var(--main);font-size:14px;text-decoration:underline;text-underline-offset:4px}
+  .reason-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .reason-chips button{padding:6px 12px 4px;border-radius:999px;font-size:13px}
+
+  /* مقارنة التعديل المقترح عند الإدارة */
+  .diff{display:grid;gap:6px;margin-top:8px}
+  .diff-row{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font-size:14.5px;line-height:1.8}
+  .diff-row i{font-style:normal;color:var(--muted);min-width:78px}
+  .diff-row s{color:#8b2f2f}
+  .diff-row b{color:#1f5237}
+  .sender-line{font-size:13.5px;line-height:1.8;color:var(--gold)}
+
+  /* خطوات التثبيت */
+  .steps{margin:0 0 14px;padding:0 22px 0 0}
+  .steps li{padding:5px 4px;font-size:15px;line-height:1.9}
+  .steps svg{width:20px;height:20px;vertical-align:-4px;fill:none;stroke:var(--main);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+  .seg button[aria-pressed="true"]{background:var(--main);color:#fff}
+
+  /* البحث بالصوت */
+  .search-box.has-mic{display:flex;gap:8px;align-items:stretch}
+  .search-box.has-mic input{flex:1;min-width:0}
+  .mic-btn{flex:0 0 48px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:var(--soft);border-color:var(--line)}
+  .mic-btn svg{width:21px;height:21px;fill:none;stroke:var(--main);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .mic-btn[aria-pressed="true"]{background:#8b2f2f;border-color:#8b2f2f}
+  .mic-btn[aria-pressed="true"] svg{stroke:#fff}
+
+  /* بطاقة النسب */
+  .card-preview{display:block;width:100%;max-width:330px;margin:0 auto 14px;border-radius:14px;aspect-ratio:4/5;background:#0b1c31}
+
+  /* اختبار القرابة */
+  .quiz-score{font-size:13.5px;color:var(--muted)}
+  .quiz-name{margin:6px 0 2px;font-family:var(--font-display);font-size:24px;font-weight:700;line-height:1.6;color:var(--main)}
+  .quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+  .quiz-options button{min-height:52px;font-size:15.5px;background:var(--surface);border-color:var(--line);color:var(--text)}
+  .quiz-options button.is-right{background:var(--ok);border-color:var(--ok);color:#fff;opacity:1}
+  .quiz-options button.is-wrong{background:#8b2f2f;border-color:#8b2f2f;color:#fff;opacity:1}
+  .quiz-note{min-height:26px;font-size:14.5px;line-height:1.8}
 
   /* أخبار العائلة */
   .news-box{
@@ -1035,6 +1121,8 @@
     .top-actions button{padding:8px 7px 5px;font-size:14px}
     .top-actions .ico{display:none}
     .top-actions .icon-btn{position:absolute;top:7px;left:10px;width:34px;height:34px;font-size:15px;margin:0;padding:0}
+    .top-actions .bell-btn{left:auto;right:10px}
+    .top-actions .bell-btn svg{width:17px;height:17px}
     .long-label{display:none}
     .tree-canvas{height:calc(100vh - 250px);height:calc(100dvh - 250px)}
   }
@@ -1064,7 +1152,8 @@
         <button id="btnTopAbout"><span class="ico">📜 </span>نبذة<span class="long-label"> عن قبيلة المجيني</span></button>
         <button id="btnTopShareInfo"><span class="ico">📝 </span>شاركنا<span class="long-label"> بمعلومة</span></button>
         <button id="btnTopWho">من أكون؟</button>
-        <button id="btnTopAdmin" class="icon-btn">⚙️</button>
+        <button id="btnTopUpdates" class="icon-btn bell-btn" aria-label="طلباتك وإشعاراتك"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span class="bell-count hidden" id="bellCount"></span></button>
+        <button id="btnTopAdmin" class="icon-btn" aria-label="الإدارة">⚙️</button>
       </div>
     </div>
   </div>
@@ -1083,8 +1172,9 @@
       </svg>
     </div>
 
-    <div class="search-box">
+    <div class="search-box" id="searchBox">
       <input id="searchInput" type="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث بالاسم ثم اسم الأب" />
+      <button id="btnVoiceSearch" class="mic-btn hidden" aria-label="البحث بالصوت" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
     </div>
 
     <div class="toolbar">
@@ -1188,6 +1278,36 @@
     </div>
   </div>
 
+  <div class="modal" id="suggestEditModal">
+    <div class="modal-box" style="max-width:560px;">
+      <div class="modal-title" id="suggestEditTitle">اقتراح تعديل</div>
+      <div class="modal-text">غيّر الخطأ فقط واترك الباقي كما هو. تراجع الإدارة التعديل، ثم يصلك إشعار بالنتيجة.</div>
+      <div class="note-form">
+        <label class="form-label" for="sgName">الاسم</label>
+        <input class="field" id="sgName" maxlength="120" />
+        <label class="form-label" for="sgGender">النوع</label>
+        <select class="field" id="sgGender">
+          <option value="">غير محدد</option>
+          <option value="m">ذكر</option>
+          <option value="f">أنثى</option>
+        </select>
+        <label class="form-label" for="sgBirthYear">سنة الميلاد</label>
+        <input class="field" id="sgBirthYear" inputmode="numeric" maxlength="4" placeholder="مثل: 1975" />
+        <label class="check-line"><input type="checkbox" id="sgDeceased" /> متوفى</label>
+        <label class="form-label" for="sgNote">تعديل آخر أو توضيح</label>
+        <textarea class="textarea" id="sgNote" maxlength="1500" style="min-height:84px;" placeholder="مثال: الاسم مكرر، أو اسم الأب خطأ والصحيح كذا"></textarea>
+      </div>
+      <div class="modal-actions" style="margin-top:12px;">
+        <button class="btn-soft" onclick="closeSuggestEdit()">إلغاء</button>
+        <button class="btn-main" onclick="submitSuggestEdit()">إرسال للمراجعة</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;margin-top:8px;">
+        <button class="text-link" onclick="suggestAddChild()">إضافة ابن أو بنت</button>
+        <button class="text-link" onclick="suggestAdminLogin()">دخول الإدارة</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal" id="newsFormModal">
     <div class="modal-box" style="max-width:560px;">
       <div class="modal-title">خبر جديد للعائلة</div>
@@ -1210,6 +1330,13 @@
       </div>
     </div>
   </div>
+
+  <div class="modal" id="sentModal"><div class="modal-box sent-box" id="sentBody"></div></div>
+  <div class="modal" id="updatesModal"><div class="modal-box" style="max-width:560px;" id="updatesBody"></div></div>
+  <div class="modal" id="decisionModal"><div class="modal-box" style="max-width:520px;" id="decisionBody"></div></div>
+  <div class="modal" id="installHelpModal"><div class="modal-box" style="max-width:480px;" id="installHelpBody"></div></div>
+  <div class="modal" id="cardModal"><div class="modal-box" style="max-width:440px;text-align:center;" id="cardBody"></div></div>
+  <div class="modal" id="quizModal"><div class="modal-box" style="max-width:480px;text-align:center;" id="quizBody"></div></div>
 
   <div class="modal" id="confirmModal">
     <div class="modal-box">
@@ -1445,12 +1572,13 @@ function copyToClipboard(text) {
 }
 
 async function saveMessageToSupabase(payload) {
-  const { error } = await supabaseClient.from("messages").insert([payload]);
+  const { error } = await supabaseClient.from("messages").insert([{ ...payload, device_id: deviceId() }]);
   if (error) throw error;
 }
 
 async function saveRequestToSupabase(payload) {
-  const { error } = await supabaseClient.from("requests").insert([payload]);
+  // رقم الجهاز يربط الطلب بصاحبه حتى تصله النتيجة
+  const { error } = await supabaseClient.from("requests").insert([{ ...payload, device_id: deviceId() }]);
   if (error) throw error;
 }
 
@@ -1846,12 +1974,12 @@ ${body}`;
       parent_id: personId,
       child_name: people[personId].name,
       children_text: "INFO_SHARE",
+      kind: "info",
       details,
       sender_name: ""
     });
-    alert("تم إرسال المعلومة للمراجعة والاعتماد");
     closeShareInfoFormModal();
-    openShareInfoModal();
+    showSent("info", "معلومة عن «" + people[personId].name + "»");
   } catch (e) {
     console.error(e);
     alert("تعذر إرسال المعلومة حاليًا");
@@ -3210,12 +3338,15 @@ async function syncPeopleToSupabase() {
       if (typeof window.normalizeMujainiExistingNames === "function") window.normalizeMujainiExistingNames();
     }
 
+    // اختصارات التطبيق والإشعارات: #updates و #news و #admin=requests ...
+    const APP_ROUTES = ["updates", "news", "me", "find", "quiz", "admin"];
+
     function getUrlTargetId() {
       const params = new URLSearchParams(location.search);
       const q = params.get("person") || params.get("hierarchy");
       if (q) return q;
       const h = location.hash.replace("#", "");
-      if (h.startsWith("search=") || h.startsWith("whoami=")) return "";
+      if (h.startsWith("search=") || h.startsWith("whoami=") || APP_ROUTES.includes(h.split("=")[0])) return "";
       if (h.includes("=")) return h.split("=")[1];
       return h;
     }
@@ -3267,6 +3398,8 @@ async function syncPeopleToSupabase() {
       ]);
       prepareLoadedPeople();
       syncVisitor();
+      refreshUpdates();
+      refreshPushSubscription();
       if (currentView === "admin") return;
       if (targetMissing && people[targetId]) {
         routeToHash();
@@ -3592,6 +3725,13 @@ const searchBox = document.getElementById("searchInput");
       }
       if (searchBox) searchBox.value = "";
 
+if (APP_ROUTES.includes(h.split("=")[0])) {
+        showTreePage();
+        render(rootId);
+        replaceViewUrl(location.pathname); // حتى لا تُفتح النافذة مرة ثانية عند الرجوع أو التحديث
+        setTimeout(() => openAppRoute(h), 0);
+        return;
+      }
 if (!h || h.startsWith("search=")) {
         showTreePage();
         render(rootId);
@@ -3837,11 +3977,13 @@ if (!h || h.startsWith("search=")) {
       children_text: childrenText || "",
       sender_name: senderName || "بدون اسم",
       details: details || "",
+      kind: "add",
       status: "pending"
     });
 
+    const parentName = people[pendingParentRequestId].name;
     closeAddRequestModal();
-    alert("تم إرسال طلب الإضافة إلى الإدارة.");
+    showSent("add", (childName ? "إضافة «" + childName + "»" : "إضافة أسماء") + " تحت «" + parentName + "»");
   } catch (e) {
     console.error(e);
     alert("تعذر إرسال الطلب حاليًا");
@@ -3997,10 +4139,12 @@ function buildSimpleLineageFromPerson(id) {
       box.innerHTML = `
         ${getMeId() === id
           ? `${window.canInstallApp && window.canInstallApp() ? `<button class="btn-main" onclick="installApp()">تثبيت التطبيق</button>` : ""}
+             ${pushSupport() === "ok" && !getPushState().on ? `<button class="btn-main" onclick="enablePush()">تفعيل الإشعارات</button>` : ""}
              <button class="btn-soft" onclick="forgetMe()">هذا ليس أنا</button>`
           : `<button class="btn-main" onclick="openWelcome('${id}')">هذا أنا</button>`}
         <button class="btn-soft" onclick="showPersonPage('${id}')">فتح الصفحة</button>
         <button class="btn-soft" onclick="showTreeDiagram('${id}')">عرض في الشجرة</button>
+        <button class="btn-soft" onclick="openLineageCard('${id}')">بطاقة النسب</button>
         <button class="btn-soft" onclick="sharePerson('${id}')">مشاركة</button>`;
     }
 
@@ -4417,7 +4561,7 @@ function buildSimpleLineageFromPerson(id) {
             <div>${escapeHtml(person.name)}</div>
             ${renderPersonSub(id)}
             ${renderPersonHeadDetails(id)}
-            <div class="edit-chip" role="button" tabindex="0" title="تعديل هذا الاسم (بكلمة المرور)" onclick="requestPersonEdit('${id}')">تعديل</div>
+            <div class="edit-chip" role="button" tabindex="0" title="اقتراح تعديل على هذا الاسم" onclick="requestPersonEdit('${id}')">تعديل</div>
           </div>
           ${renderApprovedInfoBox(id)}
           ${
@@ -4845,7 +4989,7 @@ function buildSimpleLineageFromPerson(id) {
 
         document.getElementById("msgName").value = "";
         document.getElementById("msgBody").value = "";
-        alert("تم إرسال الرسالة");
+        showSent("message", type);
       } catch (e) {
         console.error(e);
         alert("تعذر إرسال الرسالة حاليًا");
@@ -4872,8 +5016,76 @@ function buildSimpleLineageFromPerson(id) {
     function requestPersonEdit(id) {
       if (!people[id]) return;
       if (isAdminSession()) { openPersonEditor(id); return; }
+      openSuggestEdit(id); // الزائر يقترح، والإدارة تعتمد
+    }
+
+    let suggestEditId = null;
+
+    function openSuggestEdit(id) {
+      if (!people[id]) return;
+      const node = people[id];
+      suggestEditId = id;
+      document.getElementById("suggestEditTitle").textContent = "اقتراح تعديل: " + node.name;
+      document.getElementById("sgName").value = node.name;
+      document.getElementById("sgGender").value = node.gender || "";
+      document.getElementById("sgBirthYear").value = node.birthYear || "";
+      document.getElementById("sgDeceased").checked = !!node.deceased;
+      document.getElementById("sgNote").value = "";
+      document.getElementById("suggestEditModal").classList.add("active");
+    }
+
+    function closeSuggestEdit() {
+      document.getElementById("suggestEditModal").classList.remove("active");
+      suggestEditId = null;
+    }
+
+    function suggestAddChild() {
+      const id = suggestEditId;
+      closeSuggestEdit();
+      if (id) openAddRequestModal(id);
+    }
+
+    function suggestAdminLogin() {
+      const id = suggestEditId;
+      closeSuggestEdit();
+      if (!id) return;
       pendingAfterLogin = () => openPersonEditor(id);
       openAdminPassword("أدخل كلمة المرور لتعديل «" + people[id].name + "».");
+    }
+
+    async function submitSuggestEdit() {
+      const id = suggestEditId;
+      const node = people[id];
+      if (!node) return;
+      const name = cleanPersonText(document.getElementById("sgName").value);
+      const gender = document.getElementById("sgGender").value || null;
+      const birthRaw = normalizeDigits(document.getElementById("sgBirthYear").value.trim());
+      const birthYear = birthRaw ? Number(birthRaw) : null;
+      const deceased = document.getElementById("sgDeceased").checked;
+      const note = document.getElementById("sgNote").value.trim();
+      if (!name) { alert("اكتب الاسم. إذا كان الاسم كله خطأ، اكتب ذلك في خانة التوضيح."); return; }
+      if (birthRaw && (!Number.isInteger(birthYear) || birthYear < 1000 || birthYear > new Date().getFullYear())) {
+        alert("اكتب سنة ميلاد صحيحة بالأرقام، مثل 1975");
+        return;
+      }
+      const changes = {};
+      if (name !== node.name) changes.name = name;
+      if (gender !== (node.gender || null)) changes.gender = gender;
+      if (birthYear !== (node.birthYear || null)) changes.birthYear = birthYear;
+      if (deceased !== !!node.deceased) changes.deceased = deceased;
+      if (!Object.keys(changes).length && !note) { alert("اكتب التعديل أولًا. لم يتغير شيء بعد."); return; }
+      try {
+        await saveRequestToSupabase({
+          parent_id: id, child_name: node.name, children_text: "EDIT_PERSON", kind: "edit",
+          details: JSON.stringify({ changes, note }), sender_name: getVisitor().name || "", status: "pending"
+        });
+      } catch (e) {
+        console.error(e);
+        alert("تعذر إرسال التعديل. تأكد من الإنترنت ثم حاول مرة ثانية.");
+        return;
+      }
+      closeSuggestEdit();
+      showSent("edit", "تعديل بيانات «" + node.name + "»");
     }
 
     function fillPersonEditor() {
@@ -5094,7 +5306,8 @@ function buildSimpleLineageFromPerson(id) {
 
       const [visitorsRes, newsRes] = await Promise.all([
         supabaseClient.from("visitors").select("*").order("created_at", { ascending: false }).limit(1000),
-        supabaseClient.from("news").select("*").order("id", { ascending: false }).limit(500)
+        supabaseClient.from("news").select("*").order("id", { ascending: false }).limit(500),
+        loadAdminInbox()
       ]);
       currentAdminVisitors = groupVisitors(visitorsRes.data);
       const adminExtra = {
@@ -5115,7 +5328,7 @@ function buildSimpleLineageFromPerson(id) {
           <div class="admin-tabs">
             <button onclick="switchAdminTab('overview')">الرئيسية</button>
             <button onclick="switchAdminTab('messages')">الرسائل</button>
-            <button onclick="switchAdminTab('requests')">طلبات الإضافة</button>
+            <button onclick="switchAdminTab('requests')">الطلبات</button>
             <button onclick="switchAdminTab('visitors')">المسجلون</button>
             <button onclick="switchAdminTab('news')">الأخبار</button>
             <button onclick="switchAdminTab('add')">إضافة وتعديل</button>
@@ -5189,21 +5402,190 @@ function buildSimpleLineageFromPerson(id) {
       await refreshAdminAfterAction("visitors");
     }
 
+    // ---- الطلبات: نوعها، ومن أرسلها، وما الذي يتغير ----
+    let adminInbox = { senders: {}, push_devices: null };
+
+    async function loadAdminInbox() {
+      try {
+        const { data, error } = await supabaseClient.rpc("admin_inbox_info");
+        if (error) throw error;
+        adminInbox = { senders: (data && data.senders) || {}, push_devices: data ? data.push_devices : null };
+      } catch (e) { console.warn("Inbox info was not loaded.", e); adminInbox = { senders: {}, push_devices: null }; }
+    }
+
+    function senderLineHtml(table, id, typedName) {
+      const known = adminInbox.senders[table + ":" + id];
+      const typed = String(typedName || "").trim();
+      const registered = known && known.name ? known.name : "";
+      const parts = [];
+      if (typed && typed !== "بدون اسم") parts.push("المرسل: " + typed);
+      if (registered && registered !== typed) parts.push("مسجّل باسم: " + registered);
+      return `<div class="sender-line">${escapeHtml(parts.join(" ، ") || "المرسل: بدون اسم")}</div>`;
+    }
+
+    function requestKindLabel(r) {
+      if (r.children_text === "INFO_SHARE") return "قصة/معلومة";
+      if (r.children_text === "EDIT_PERSON") return "اقتراح تعديل";
+      return r.kind === "self" ? "يطلب إضافة نفسه" : "إضافة";
+    }
+
+    function requestApproveLabel(r) {
+      if (r.children_text === "INFO_SHARE") return "اعتماد القصة/المعلومة";
+      if (r.children_text === "EDIT_PERSON") return Object.keys(parseEditRequest(r).changes).length ? "اعتماد التعديل" : "تم التنفيذ";
+      return "اعتماد";
+    }
+
+    function renderRequestDetails(r) {
+      const raw = String(r.details || "");
+      const info = r.children_text === "INFO_SHARE" ? parseApprovedInfoDetails(raw) : { title: "", source: "", body: raw };
+      return `${info.title ? `<span class="small">العنوان: ${escapeHtml(info.title)}</span><br>` : ""}
+        ${info.source ? `<span class="small">المصدر: ${escapeHtml(info.source)}</span><br>` : ""}
+        ${info.body ? `<div style="margin-top:8px;line-height:1.9;white-space:pre-line;max-height:240px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;">${escapeHtml(info.body)}</div>` : ""}`;
+    }
+
+    // ما يصل من الزائر نأخذ منه الحقول المعروفة فقط وبأنواعها
+    function parseEditRequest(r) {
+      let raw = {};
+      try { raw = JSON.parse(r.details || "{}") || {}; } catch (e) { return { changes: {}, note: String(r.details || "") }; }
+      const from = raw && typeof raw.changes === "object" && raw.changes ? raw.changes : {};
+      const changes = {};
+      if (typeof from.name === "string" && cleanPersonText(from.name)) changes.name = cleanPersonText(from.name);
+      if (from.gender === "m" || from.gender === "f" || from.gender === null) changes.gender = from.gender;
+      if (Number.isInteger(from.birthYear) || from.birthYear === null) changes.birthYear = from.birthYear;
+      if (typeof from.deceased === "boolean") changes.deceased = from.deceased;
+      return { changes, note: typeof raw.note === "string" ? raw.note : "" };
+    }
+
+    function renderEditDiff(r) {
+      const { changes, note } = parseEditRequest(r);
+      const node = people[r.parent_id];
+      if (!node) return `<div class="diff-row">الاسم لم يعد موجودًا في الشجرة.</div>`;
+      const gender = v => v === "m" ? "ذكر" : v === "f" ? "أنثى" : "غير محدد";
+      const row = (label, before, after) => `<div class="diff-row"><i>${label}</i><s>${escapeHtml(String(before))}</s><b>${escapeHtml(String(after))}</b></div>`;
+      const rows = [];
+      if ("name" in changes) rows.push(row("الاسم", node.name, changes.name));
+      if ("gender" in changes) rows.push(row("النوع", gender(node.gender), gender(changes.gender)));
+      if ("birthYear" in changes) rows.push(row("سنة الميلاد", node.birthYear || "فارغ", changes.birthYear || "فارغ"));
+      if ("deceased" in changes) rows.push(row("الحالة", node.deceased ? "متوفى" : "حي", changes.deceased ? "متوفى" : "حي"));
+      return `<div class="small">${escapeHtml(buildSimpleLineageFromPerson(r.parent_id))}</div>
+        ${rows.length ? `<div class="diff">${rows.join("")}</div>` : ""}
+        ${note ? `<div style="margin-top:8px;line-height:1.9;white-space:pre-line;">${escapeHtml(note)}</div>` : ""}`;
+    }
+
+    // يسجل قرار الإدارة ويرسل النتيجة لصاحب الطلب
+    async function resolveItem(table, id, status, reply = "", broadcast = false) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const { data, error } = await supabaseClient.rpc("resolve_item", {
+            p_table: table, p_id: id, p_status: status, p_reply: reply || null, p_broadcast: !!broadcast
+          });
+          if (error) throw error;
+          // في المحاولة الثانية: "غير موجود" يعني أن الأولى نجحت وانقطع الرد
+          return data === true || attempt > 0;
+        } catch (e) {
+          console.error(e);
+          if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 700));
+        }
+      }
+      return false;
+    }
+
+    let pendingDecision = null;
+
+    function openDecision(table, id) {
+      pendingDecision = { table, id };
+      const isReply = table === "messages";
+      const reasons = isReply ? [] : ["موجود من قبل في الشجرة", "المعلومات غير كافية", "نحتاج التأكد أولًا"];
+      document.getElementById("decisionBody").innerHTML = `
+        <div class="modal-title">${isReply ? "الرد على الرسالة" : "رفض الطلب"}</div>
+        <div class="modal-text">${isReply ? "يصل الرد إلى جهاز صاحب الرسالة." : "يصل الرفض إلى صاحب الطلب مع السبب إذا كتبته."}</div>
+        <div class="note-form">
+          ${reasons.length ? `<div class="reason-chips">${reasons.map(t => `<button class="btn-soft" onclick="document.getElementById('decisionReply').value=${jsArg(t)}">${t}</button>`).join("")}</div>` : ""}
+          <textarea class="textarea" id="decisionReply" maxlength="500" style="min-height:90px;" aria-label="${isReply ? "الرد" : "السبب"}" placeholder="${isReply ? "اكتب الرد" : "السبب (اختياري)"}"></textarea>
+        </div>
+        <div class="modal-actions" style="margin-top:12px;">
+          <button class="btn-soft" onclick="closeDecision()">إلغاء</button>
+          <button class="${isReply ? "btn-main" : "btn-danger"}" onclick="submitDecision()">${isReply ? "إرسال الرد" : "رفض الطلب"}</button>
+        </div>`;
+      document.getElementById("decisionModal").classList.add("active");
+    }
+
+    function closeDecision() {
+      document.getElementById("decisionModal").classList.remove("active");
+      pendingDecision = null;
+    }
+
+    async function submitDecision() {
+      if (!pendingDecision) return;
+      const { table, id } = pendingDecision;
+      const reply = document.getElementById("decisionReply").value.trim();
+      if (table === "messages" && !reply) { alert("اكتب الرد أولًا"); return; }
+      if (!(await resolveItem(table, id, table === "messages" ? "answered" : "rejected", reply))) {
+        alert(table === "messages" ? "تعذر إرسال الرد. حاول مرة ثانية." : "تعذر رفض الطلب. حاول مرة ثانية.");
+        return;
+      }
+      closeDecision();
+      logChange(table === "messages" ? "رد على رسالة" : table === "news" ? "رفض خبر" : "رفض طلب" + (reply ? ": " + reply : ""));
+      alert(table === "messages" ? "أُرسل الرد" : "تم رفض الطلب");
+      await refreshAdminAfterAction(table === "news" ? "news" : table);
+    }
+
+    // خبر تكتبه الإدارة ويُنشر مباشرة
+    async function publishAdminNews() {
+      const body = document.getElementById("adminNewsText").value.trim();
+      if (body.length < 3) { alert("اكتب الخبر أولًا."); return; }
+      const { data, error } = await supabaseClient.from("news")
+        .insert([{ kind: document.getElementById("adminNewsKind").value, body, sender_name: "الإدارة" }]).select("id");
+      const id = !error && Array.isArray(data) && data[0] ? data[0].id : null;
+      if (!id || !(await resolveItem("news", id, "approved", "", document.getElementById("adminNewsPush").checked))) {
+        if (error) console.error(error);
+        alert("تعذر نشر الخبر. حاول مرة ثانية.");
+        return;
+      }
+      logChange("نشر خبر: " + body.slice(0, 60));
+      alert("نُشر الخبر في الصفحة الرئيسية");
+      loadNews();
+      await refreshAdminAfterAction("news");
+    }
+
+    function renderAdminPushBox() {
+      const on = getPushState().admin;
+      const count = adminInbox.push_devices;
+      return `
+        <div class="subbox" id="adminPushBox">
+          <h3>تنبيهات الإدارة على هذا الجهاز</h3>
+          <div class="top-note">يصلك إشعار عند كل طلب أو رسالة أو خبر، وعند تسجيل شخص جديد أو تثبيته التطبيق.${count === null ? "" : " الأجهزة التي تستقبل إشعارات العائلة الآن: " + Number(count) + "."}</div>
+          ${pushSupport() === "ok"
+            ? `<button class="${on ? "btn-soft" : "btn-main"}" onclick="toggleAdminPush(${on ? "false" : "true"})">${on ? "إيقاف التنبيهات" : "تفعيل التنبيهات"}</button>`
+            : `<div class="top-note" style="margin:0;">${pushUnavailableText()}</div>`}
+        </div>`;
+    }
+
     function renderNewsSection(news) {
       if (!news) return `<div class="list-item">تعذر تحميل الأخبار. تأكد من الإنترنت ثم أعد فتح الإدارة.</div>`;
       const pending = news.filter(n => n.status !== "approved");
       const approved = news.filter(n => n.status === "approved");
       const head = n => `<strong>${NEWS_KINDS[newsKind(n)]}</strong>${n.event_date ? " — " + escapeHtml(formatNewsDate(n)) : ""}<br>
-            <span class="small">من: ${escapeHtml(n.sender_name || "بدون اسم")}، ${escapeHtml(formatArDateSafe(n.created_at))}</span>`;
+            ${senderLineHtml("news", n.id, n.sender_name)}<span class="small">${escapeHtml(formatArDateSafe(n.created_at))}</span>`;
       return `
+        <details class="subbox" style="margin-bottom:14px;">
+          <summary style="cursor:pointer;font-weight:700;color:var(--main);">اكتب خبرًا وانشره الآن</summary>
+          <div class="note-form" style="margin-top:10px;">
+            <select class="field" id="adminNewsKind" aria-label="نوع الخبر"><option value="other">إعلان أو خبر عام</option><option value="birth">مولود جديد</option><option value="wedding">زواج</option><option value="death">وفاة</option></select>
+            <textarea class="textarea" id="adminNewsText" maxlength="1000" aria-label="نص الخبر" placeholder="اكتب الخبر كما سيظهر للعائلة"></textarea>
+            <label class="check-line"><input type="checkbox" id="adminNewsPush" checked /> أرسل إشعارًا للجميع</label>
+            <button class="btn-main" onclick="publishAdminNews()">نشر الخبر</button>
+          </div>
+        </details>
         <h4>بانتظار الاعتماد (${pending.length})</h4>
         <div class="list-box">${pending.length ? pending.map(n => `
           <div class="list-item">
             ${head(n)}
             <textarea class="textarea" id="newsEdit${Number(n.id)}" maxlength="1000" style="min-height:84px;margin-top:8px;">${escapeHtml(n.body)}</textarea>
+            <label class="check-line" style="margin-top:6px;"><input type="checkbox" id="newsPush${Number(n.id)}" checked /> أرسل إشعارًا للجميع</label>
             <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn-ok" onclick="approveNews(${Number(n.id)})">اعتماد ونشر</button>
-              <button class="btn-danger" onclick="deleteNews(${Number(n.id)})">حذف</button>
+              <button class="btn-danger" onclick="openDecision('news', ${Number(n.id)})">رفض</button>
             </div>
           </div>`).join("") : `<div class="list-item">لا توجد أخبار بانتظار الاعتماد.</div>`}
         </div>
@@ -5220,9 +5602,9 @@ function buildSimpleLineageFromPerson(id) {
     async function approveNews(id) {
       const body = (document.getElementById("newsEdit" + id)?.value || "").trim();
       if (body.length < 3) return alert("نص الخبر فارغ.");
-      const { data, error } = await supabaseClient.from("news")
-        .update({ body, status: "approved", approved_at: new Date().toISOString() }).eq("id", id).select("id");
-      if (error || !Array.isArray(data) || !data.length) {
+      const { data, error } = await supabaseClient.from("news").update({ body }).eq("id", id).select("id");
+      if (error || !Array.isArray(data) || !data.length
+          || !(await resolveItem("news", id, "approved", "", document.getElementById("newsPush" + id)?.checked))) {
         if (error) console.error(error);
         return alert("تعذر اعتماد الخبر");
       }
@@ -5271,6 +5653,7 @@ function buildSimpleLineageFromPerson(id) {
                 عدد السجلات في الأرشيف: <strong>${appState.changeLog.length}</strong>
               </div>
             </div>
+            ${renderAdminPushBox()}
             <div class="subbox">
               <h3>أدوات سريعة</h3>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -5302,7 +5685,9 @@ function buildSimpleLineageFromPerson(id) {
                       <strong>${escapeHtml(m.msg_type || "")}</strong> — ${escapeHtml(m.sender_name || "بدون اسم")}<br>
                       <span class="small">${m.created_at ? escapeHtml(formatArDateSafe(m.created_at)) : ""}</span>
                       <div style="margin-top:8px;line-height:1.9;white-space:pre-line;">${escapeHtml(m.body || "")}</div>
+                      ${m.reply ? `<div class="update-reply"><b>ردّك:</b> ${escapeHtml(m.reply)}</div>` : ""}
                       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+                        ${!m.reply && adminInbox.senders["messages:" + m.id] ? `<button class="btn-main" onclick="openDecision('messages', ${jsArg(m.id)})">رد</button>` : ""}
                         <button class="btn-soft" onclick="copyText(${jsArg(m.body || "")})">نسخ</button>
                         <button class="btn-danger" onclick="deleteSupabaseMessage(${jsArg(m.id)})">حذف</button>
                       </div>
@@ -5316,22 +5701,23 @@ function buildSimpleLineageFromPerson(id) {
 
         <div class="admin-section" id="admin-requests">
           <div class="subbox">
-            <h3>طلبات الإضافة</h3>
+            <h3>الطلبات والتعديلات</h3>
             <div class="list-box">
               ${
                 requestsData.length
                   ? requestsData.map((r)=>`
-                    <div class="list-item" style="cursor:pointer;">
-                      <strong>${r.children_text === "INFO_SHARE" ? "قصة/معلومة" : "إضافة"}</strong> — ${escapeHtml((people[r.parent_id] ? people[r.parent_id].name : r.parent_id) || "غير معروف")}<br>
+                    <div class="list-item">
+                      <strong>${requestKindLabel(r)}</strong> — ${escapeHtml((people[r.parent_id] ? people[r.parent_id].name : r.parent_id) || "غير معروف")}<br>
                       <span class="small">${r.created_at ? escapeHtml(formatArDateSafe(r.created_at)) : ""}</span><br>
-                      ${r.sender_name ? `<span class="small">المرسل: ${escapeHtml(r.sender_name)}</span><br>` : ""}
+                      ${senderLineHtml("requests", r.id, r.sender_name)}
+                      ${r.children_text === "EDIT_PERSON" ? renderEditDiff(r) : `
                       ${r.child_name ? `<span class="small">الاسم المستهدف: ${escapeHtml(r.child_name)}</span><br>` : ""}
                       ${r.children_text && r.children_text !== "INFO_SHARE" ? `<span class="small">الأبناء المقترحون: ${escapeHtml(String(r.children_text).trim().replace(/\s*\n+\s*/g, "، "))}</span><br>` : ""}
-                      ${(() => { const raw = String(r.details||""); let src=""; let body=raw; if(raw.startsWith("[[SOURCE]]")){ const rest=raw.slice(10); const parts=rest.split(/\n\n/); src=(parts.shift()||"").trim(); body=parts.join("\n\n").trim(); } return `${src ? `<span class="small">المصدر: ${escapeHtml(src)}</span><br>` : ""}${body ? `<div style="margin-top:8px;line-height:1.9;white-space:pre-line;max-height:240px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;">${escapeHtml(body)}</div>` : ""}`; })()}
+                      ${renderRequestDetails(r)}`}
                       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-                        <button class="btn-soft" onclick="event.stopPropagation(); openRequestReadModal(${jsArg(r.id)})">فتح</button>
-                        <button class="btn-ok" onclick="event.stopPropagation(); markSupabaseRequestDone(${jsArg(r.id)})">${r.children_text === "INFO_SHARE" ? "اعتماد القصة/المعلومة" : "اعتماد"}</button>
-                        <button class="btn-danger" onclick="event.stopPropagation(); deleteSupabaseRequest(${jsArg(r.id)})">حذف</button>
+                        <button class="btn-ok" onclick="markSupabaseRequestDone(${jsArg(r.id)})">${requestApproveLabel(r)}</button>
+                        ${r.children_text === "EDIT_PERSON" && people[r.parent_id] ? `<button class="btn-soft" onclick="openPersonEditor(${jsArg(r.parent_id)})">فتح التعديل</button>` : `<button class="btn-soft" onclick="openRequestReadModal(${jsArg(r.id)})">فتح</button>`}
+                        <button class="btn-danger" onclick="deleteSupabaseRequest(${jsArg(r.id)})">رفض</button>
                       </div>
                     </div>
                   `).join("")
@@ -5602,13 +5988,7 @@ function buildSimpleLineageFromPerson(id) {
     }
 
     async function deleteSupabaseRequest(id) {
-      if (!(await deleteRowConfirmed("requests", id))) {
-        alert("تعذر حذف الطلب");
-        return;
-      }
-      logChange("رفض/حذف طلب");
-      alert("تم حذف الطلب");
-      refreshAdminAfterAction("requests");
+      openDecision("requests", id);
     }
 
     function createPersonNode(name, note = "") {
@@ -5866,6 +6246,25 @@ async function markSupabaseRequestDone(id) {
     return;
   }
 
+  if (String(data.children_text || "").trim() === "EDIT_PERSON") {
+    const personId = data.parent_id;
+    const node = people[personId];
+    if (!node) { alert("الاسم لم يعد موجودًا في الشجرة. ارفض الطلب."); return; }
+    const { changes } = parseEditRequest(data);
+    const now = { name: node.name, gender: node.gender || null, birthYear: node.birthYear || null, deceased: !!node.deceased };
+    const next = { ...now, ...changes };
+    // قد تكون الإدارة عدّلت الاسم بيدها قبل الاعتماد: لا نحفظ مرتين
+    if (JSON.stringify(now) !== JSON.stringify(next)
+        && !(await savePersonDetailsCore(personId, { ...next, birthYear: next.birthYear || "" }))) return;
+    if (!(await resolveItem("requests", id, "approved"))) {
+      alert("تم التعديل، لكن تعذر إغلاق الطلب. اعتمده مرة ثانية.");
+      return;
+    }
+    alert("تم اعتماد التعديل");
+    await refreshAdminAfterAction("requests");
+    return;
+  }
+
   if (String(data.children_text || "").trim() === "INFO_SHARE") {
     const personId = data.parent_id;
     if (!personId || !people[personId]) {
@@ -5898,8 +6297,8 @@ async function markSupabaseRequestDone(id) {
       return;
     }
     logChange("اعتماد قصة/معلومة للاسم " + people[personId].name);
-    if (!(await deleteRowConfirmed("requests", id))) {
-      alert("تم حفظ المعلومة، لكن تعذر حذف الطلب. احذفه من القائمة.");
+    if (!(await resolveItem("requests", id, "approved"))) {
+      alert("تم حفظ المعلومة، لكن تعذر إغلاق الطلب. اعتمده مرة ثانية.");
       await refreshAdminAfterAction("requests");
       return;
     }
@@ -5935,8 +6334,8 @@ async function markSupabaseRequestDone(id) {
 
   logChange("اعتماد طلب وإضافة الأسماء: " + groups.map(g => g.name).join("، ") + " تحت " + people[parentId].name);
 
-  if (!(await deleteRowConfirmed("requests", id))) {
-    alert("تمت إضافة الأسماء، لكن تعذر حذف الطلب. احذفه من القائمة ولا تعتمده مرة ثانية.");
+  if (!(await resolveItem("requests", id, "approved"))) {
+    alert("تمت إضافة الأسماء، لكن تعذر إغلاق الطلب. ارفضه من القائمة واكتب في السبب «تمت الإضافة»، ولا تعتمده مرة ثانية.");
     await refreshAdminAfterAction("requests");
     return;
   }
@@ -6078,9 +6477,21 @@ function newDeviceId() {
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
 }
 
+// رقم عشوائي لهذا الجهاز: يبقى حتى لو لم يسجل اسمه، حتى تصله نتيجة طلباته
+const DEVICE_STORAGE_KEY = "mujaini_device_v1";
+let deviceFallback = "";
+function deviceId() {
+  let id = deviceFallback;
+  try { id = localStorage.getItem(DEVICE_STORAGE_KEY) || id; } catch (e) {}
+  if (!id) id = getVisitor().device || newDeviceId();
+  deviceFallback = id;
+  try { localStorage.setItem(DEVICE_STORAGE_KEY, id); } catch (e) {}
+  return id;
+}
+
 function registerVisitor(name, personId) {
   const old = getVisitor();
-  saveVisitor({ device: old.device || newDeviceId(), name, personId: personId || "", installed: !!old.installed || isAppInstalled(), sent: false });
+  saveVisitor({ device: old.device || deviceId(), name, personId: personId || "", installed: !!old.installed || isAppInstalled(), sent: false });
   if (personId) setMe(personId);
   else refreshAfterMeChange();
   return sendVisitor();
@@ -6168,7 +6579,64 @@ function offerWelcome() {
   if (document.querySelector(".modal.active")) return;
   // من تخطّى في المتصفح نسأله مرة واحدة بعد أن ينزّل التطبيق
   if (visitor.skipped === "app" || (visitor.skipped && !isAppInstalled())) return;
+  if (!introSeen()) { openIntro(); return; }
   openWelcome(getMeId());
+}
+
+// ---- أول مرة: ترحيب، ثم ما تجده هنا، ثم الاسم ----
+const INTRO_STORAGE_KEY = "mujaini_intro_v1";
+let introActive = false;
+
+function introSeen() {
+  try { return !!localStorage.getItem(INTRO_STORAGE_KEY); } catch (e) { return false; }
+}
+
+function threadHtml(steps, now, bad) {
+  return `<ol class="thread">${steps.map((label, i) =>
+    `<li class="${i < now ? "is-done" : i === now ? "is-now" + (bad ? " is-bad" : "") : ""}"${i === now ? ' aria-current="step"' : ""}>${label}</li>`).join("")}</ol>`;
+}
+const INTRO_STEPS = ["ترحيب", "ماذا تجد هنا", "اسمك"];
+
+function openIntro() {
+  introActive = true;
+  document.getElementById("welcomeModal").classList.add("active");
+  renderIntroHello();
+}
+
+function renderIntroHello() {
+  const stats = getGenerationStats();
+  const generations = Array.isArray(stats) ? stats.length : Object.keys(stats).length;
+  document.getElementById("welcomeBody").innerHTML = `
+    ${threadHtml(INTRO_STEPS, 0)}
+    <div class="welcome-title">حيّاك الله بين أهلك</div>
+    <div class="welcome-text">هذه شجرة عائلة محمد بن حميد المجيني: ${totalPeopleCount()} اسمًا من ${generations} أجيال، تبحث فيها عن أي شخص وتعرف صلتك به.</div>
+    <button class="btn-main welcome-main" onclick="renderIntroFeatures()">التالي</button>
+    <button class="welcome-skip" onclick="finishIntro()">تخطّي التعريف</button>`;
+}
+
+function renderIntroFeatures() {
+  document.getElementById("welcomeBody").innerHTML = `
+    ${threadHtml(INTRO_STEPS, 1)}
+    <div class="welcome-title">ماذا تجد هنا؟</div>
+    <ul class="intro-list">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 20c.6-4 3.4-6 7-6s6.400 2 7 6"/></svg>
+        <div><b>نبذة عنك</b><span>نسبك كاملًا، وجيلك، ومكانك في الشجرة.</span></div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.500"/><circle cx="5.500" cy="18.500" r="2.500"/><circle cx="18.500" cy="18.500" r="2.500"/><path d="M12 7.500V12M5.500 16v-4h13v4"/></svg>
+        <div><b>صلة القرابة</b><span>اختر أي شخص وتعرف من يكون لك.</span></div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 1-4L16.500 4.500l3 3L8 19l-4 1ZM14 7l3 3"/></svg>
+        <div><b>تعديل وإضافة</b><span>صحّح اسمًا أو أضف مولودًا، ويصلك إشعار بعد المراجعة.</span></div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.500 2 6.500H4S6 15 6 10Z"/><path d="M10 20a2.200 2.200 0 0 0 4 0"/></svg>
+        <div><b>أخبار العائلة</b><span>مواليد وزواجات ووفيات، تصلك أول بأول.</span></div></li>
+    </ul>
+    <button class="btn-main welcome-main" onclick="finishIntro()">ابدأ باسمك</button>`;
+  document.querySelector("#welcomeModal .modal-box").scrollTop = 0;
+}
+
+function finishIntro() {
+  try { localStorage.setItem(INTRO_STORAGE_KEY, "1"); } catch (e) {}
+  const me = getMeId();
+  welcomeName = getVisitor().name || "";
+  if (me) openWelcome(me); else renderWelcomeName();
 }
 
 function openWelcome(personId = "") {
@@ -6184,6 +6652,7 @@ function openWelcome(personId = "") {
 }
 
 function closeWelcome() {
+  introActive = false;
   document.getElementById("welcomeModal").classList.remove("active");
 }
 
@@ -6195,7 +6664,8 @@ function skipWelcome() {
 
 function renderWelcomeName(message = "") {
   document.getElementById("welcomeBody").innerHTML = `
-    <div class="welcome-title">أهلًا بك في شجرة العائلة</div>
+    ${introActive ? threadHtml(INTRO_STEPS, 2) : ""}
+    <div class="welcome-title">${introActive ? "من أنت؟" : "أهلًا بك في شجرة العائلة"}</div>
     <div class="welcome-text">اكتب اسمك الرباعي، ونعرض لك نبذة عنك ومكانك بين أهلك.</div>
     <input class="field welcome-input" id="welcomeInput" maxlength="120" autocomplete="name" enterkeyhint="go" placeholder="مثل: محمد علي حسن أحمد" value="${escapeHtml(welcomeName)}" />
     <div class="welcome-error" id="welcomeError" role="alert">${escapeHtml(message)}</div>
@@ -6285,7 +6755,7 @@ async function sendWelcomeRequest(parentId) {
     try {
       await saveRequestToSupabase({
         parent_id: parentId, child_name: firstNameOf(welcomeName), children_text: "",
-        sender_name: welcomeName, details: "", status: "pending"
+        sender_name: welcomeName, details: "", kind: "self", status: "pending"
       });
     } catch (e) {
       console.error(e);
@@ -6302,7 +6772,8 @@ async function sendWelcomeRequest(parentId) {
     }
   }
   closeWelcome();
-  alert("وصل اسمك إلى الإدارة. بعد إضافته في الشجرة تظهر لك نبذتك.");
+  if (parentId) showSent("self", "إضافة «" + firstNameOf(welcomeName) + "» تحت «" + people[parentId].name + "»");
+  else alert("وصل اسمك إلى الإدارة. بعد إضافته في الشجرة تظهر لك نبذتك.");
 }
 
 // ---- أخبار العائلة ----
@@ -6375,7 +6846,8 @@ async function submitNews() {
     kind: document.getElementById("newsKind").value,
     body,
     event_date: document.getElementById("newsDate").value || null,
-    sender_name: document.getElementById("newsSender").value.trim()
+    sender_name: document.getElementById("newsSender").value.trim(),
+    device_id: deviceId()
   }]);
   if (error) {
     console.error(error);
@@ -6385,7 +6857,7 @@ async function submitNews() {
   document.getElementById("newsText").value = "";
   document.getElementById("newsDate").value = "";
   closeNewsForm();
-  alert("وصل الخبر إلى الإدارة، ويظهر للجميع بعد اعتماده.");
+  showSent("news", body.length > 90 ? body.slice(0, 90) + "…" : body);
 }
 
 // "عمتك"، "حفيد خالك"... أو نص فارغ إذا لم يختر الزائر اسمه
@@ -6452,6 +6924,7 @@ function renderMePanel(id) {
     <div class="me-actions">
       <button class="btn-main" onclick="showWhoAmIProfile('${me}')">نبذة عني</button>
       <button class="btn-soft" onclick="showTreeDiagram('${me}')">مكاني في الشجرة</button>
+      <button class="btn-soft" onclick="openQuiz()">من يقرب لك؟</button>
       ${install}
       <button class="btn-soft" onclick="chooseMe()">تغيير الاسم</button>
     </div>`;
@@ -6488,6 +6961,7 @@ function renderPersonHeadDetails(id) {
       <button class="btn-soft" onclick="openQuickRelationFrom('${id}')">صلة القرابة</button>
       <button class="btn-soft" onclick="openLineageModal('${id}')">النسب</button>
       <button class="btn-soft" onclick="showTreeDiagram('${id}')">عرض في الشجرة</button>
+      <button class="btn-soft" onclick="openLineageCard('${id}')">بطاقة النسب</button>
       <button class="btn-soft" onclick="sharePerson('${id}')">مشاركة</button>
       ${me === id ? `<button class="btn-soft" onclick="forgetMe()">هذا ليس أنا</button>`
         : me ? "" : `<button class="btn-main" onclick="openWelcome('${id}')">هذا أنا</button>`}
@@ -6526,7 +7000,7 @@ function renderCardHead(id, extraHtml = "") {
         </div>
         <div class="card-side">
           ${appState.settings.showGeneration ? `<div class="gen-badge">${generationLabelShort(getGeneration(id))}</div>` : ""}
-          <div class="edit-chip" role="button" tabindex="0" title="تعديل هذا الاسم (بكلمة المرور)" onclick="event.stopPropagation(); requestPersonEdit('${id}')">تعديل</div>
+          <div class="edit-chip" role="button" tabindex="0" title="اقتراح تعديل على هذا الاسم" onclick="event.stopPropagation(); requestPersonEdit('${id}')">تعديل</div>
         </div>
       </div>`;
 }
@@ -7138,6 +7612,13 @@ ${bodyHtml}
     const MODAL_CLOSERS = {
       welcomeModal: () => closeWelcome(),
       newsFormModal: () => closeNewsForm(),
+      suggestEditModal: () => closeSuggestEdit(),
+      decisionModal: () => closeDecision(),
+      sentModal: () => closeModal("sentModal"),
+      updatesModal: () => closeModal("updatesModal"),
+      installHelpModal: () => closeModal("installHelpModal"),
+      cardModal: () => closeModal("cardModal"),
+      quizModal: () => closeModal("quizModal"),
       confirmModal: () => closeConfirmModal(true),
       adminPasswordModal: () => closeAdminPassword(),
       addRequestModal: () => closeAddRequestModal(),
@@ -7317,6 +7798,649 @@ ${bodyHtml}
     </div>
   </div>
 
+
+<script id="updates-and-extras">
+function openModal(id) { document.getElementById(id).classList.add("active"); }
+function closeModal(id) { document.getElementById(id).classList.remove("active"); }
+function normalizeDigits(text) {
+  return String(text || "").replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x6F0);
+}
+function isIosDevice() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
+// ================= إشعارات الجوال =================
+const PUSH_STORAGE_KEY = "mujaini_push_v1"; // {on, admin, endpoint, savedAt}
+let pushFallback = {};
+
+function getPushState() {
+  let state = pushFallback;
+  try { state = JSON.parse(localStorage.getItem(PUSH_STORAGE_KEY) || "null") || pushFallback; } catch (e) {}
+  if (!state || typeof state !== "object") return {};
+  // سحب الإذن من إعدادات الجوال يوقف الإشعارات حتى لو كانت محفوظة هنا
+  return state.on && window.Notification && Notification.permission !== "granted" ? {} : state;
+}
+
+function savePushState(state) {
+  pushFallback = state;
+  try { localStorage.setItem(PUSH_STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+// ok = يمكن التفعيل، denied = ممنوعة من الإعدادات، install = آيفون قبل التثبيت، none = غير مدعومة
+function pushSupport() {
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+    return isIosDevice() && !isAppInstalled() ? "install" : "none";
+  }
+  return Notification.permission === "denied" ? "denied" : "ok";
+}
+
+function pushUnavailableText() {
+  return {
+    denied: "الإشعارات ممنوعة لهذا التطبيق. اسمح بها من إعدادات الجوال، ثم افتح التطبيق من جديد.",
+    install: "على الآيفون تعمل الإشعارات بعد تثبيت التطبيق على الشاشة الرئيسية.",
+    none: "هذا المتصفح لا يدعم الإشعارات. افتح الموقع في كروم أو سفاري."
+  }[pushSupport()] || "";
+}
+
+function pushKeyBytes(key) {
+  const raw = atob(key.replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(raw, c => c.charCodeAt(0));
+}
+
+async function subscribeToPush(admin) {
+  const { data: key, error: keyError } = await supabaseClient.rpc("push_public_key");
+  if (keyError || !key) throw keyError || new Error("no push key");
+  const registration = await Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise((_, reject) => setTimeout(() => reject(new Error("service worker is not ready")), 10000))
+  ]);
+  let subscription = await registration.pushManager.getSubscription();
+  if (subscription) {
+    const used = subscription.options && subscription.options.applicationServerKey;
+    const wanted = pushKeyBytes(key);
+    if (used && !(used.byteLength === wanted.length && new Uint8Array(used).every((b, i) => b === wanted[i]))) {
+      await subscription.unsubscribe();
+      subscription = null;
+    }
+  }
+  if (!subscription) {
+    subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKeyBytes(key) });
+  }
+  const json = subscription.toJSON();
+  const clean = text => String(text || "").replace(/=+$/, "");
+  const { error } = await supabaseClient.rpc("save_push", {
+    p_device: deviceId(), p_endpoint: json.endpoint, p_p256dh: clean(json.keys.p256dh), p_auth: clean(json.keys.auth),
+    p_admin: admin === undefined ? null : admin
+  });
+  if (error) throw error;
+  savePushState({ on: true, admin: admin === undefined ? !!getPushState().admin : !!admin, endpoint: json.endpoint, savedAt: Date.now() });
+}
+
+function refreshPushButtons() {
+  if (document.getElementById("updatesModal").classList.contains("active")) renderUpdates();
+  if (document.getElementById("sentModal").classList.contains("active")) renderSentActions();
+  if (currentView === "whoami-profile") renderWhoAmIActions(currentPerson);
+}
+
+async function enablePush(admin) {
+  const support = pushSupport();
+  if (support === "install") { openInstallHelp(); return false; }
+  if (support !== "ok") { alert(pushUnavailableText()); return false; }
+  // طلب الإذن أول شيء بعد الضغط مباشرة، وإلا يرفضه سفاري
+  const permission = await Notification.requestPermission();
+  if (permission !== "granted") {
+    alert(permission === "denied" ? pushUnavailableText() : "لم يتم تفعيل الإشعارات. اضغط «سماح» عندما يسألك الجوال.");
+    refreshPushButtons();
+    return false;
+  }
+  try {
+    await subscribeToPush(admin);
+  } catch (e) {
+    console.error(e);
+    alert("تعذر تفعيل الإشعارات. تأكد من الإنترنت ثم حاول مرة ثانية.");
+    return false;
+  }
+  alert("تم تفعيل الإشعارات على هذا الجهاز");
+  refreshPushButtons();
+  return true;
+}
+
+async function disablePush() {
+  const state = getPushState();
+  try {
+    const registration = await navigator.serviceWorker.getRegistration();
+    const subscription = registration && await registration.pushManager.getSubscription();
+    const endpoint = (subscription && subscription.endpoint) || state.endpoint;
+    if (endpoint) {
+      const { error } = await supabaseClient.rpc("remove_push", { p_endpoint: endpoint });
+      if (error) throw error;
+    }
+    if (subscription) await subscription.unsubscribe();
+  } catch (e) {
+    console.error(e);
+    alert("تعذر إيقاف الإشعارات. تأكد من الإنترنت ثم حاول مرة ثانية.");
+    return;
+  }
+  savePushState({});
+  alert("تم إيقاف الإشعارات على هذا الجهاز");
+  refreshPushButtons();
+}
+
+async function toggleAdminPush(on) {
+  if (on) {
+    if (!(await enablePush(true))) return;
+  } else {
+    try { await subscribeToPush(false); } catch (e) { console.error(e); alert("تعذر الإيقاف. حاول مرة ثانية."); return; }
+    alert("توقفت تنبيهات الإدارة على هذا الجهاز");
+  }
+  const box = document.getElementById("adminPushBox");
+  if (box) box.outerHTML = renderAdminPushBox();
+}
+
+async function testPush() {
+  try {
+    const { data, error } = await supabaseClient.rpc("test_push", { p_device: deviceId() });
+    if (error) throw error;
+    if (data === false) { await subscribeToPush(); await supabaseClient.rpc("test_push", { p_device: deviceId() }); }
+    alert("أُرسل إشعار تجريبي. يصلك خلال لحظات.");
+  } catch (e) { console.error(e); alert("تعذر إرسال الإشعار التجريبي. حاول مرة ثانية."); }
+}
+
+// المتصفح قد يبدّل عنوان الإشعارات: نجدده بصمت مرة كل أسبوع أو إذا تغيّر
+async function refreshPushSubscription() {
+  const state = getPushState();
+  if (!state.on || pushSupport() !== "ok") return;
+  try {
+    const registration = await navigator.serviceWorker.getRegistration();
+    const subscription = registration && await registration.pushManager.getSubscription();
+    if (subscription && subscription.endpoint === state.endpoint && Date.now() - (state.savedAt || 0) < 7 * 86400000) return;
+    await subscribeToPush();
+  } catch (e) { console.warn("Push subscription was not refreshed.", e); }
+}
+
+// ================= طلباتك وإشعاراتك =================
+const UPDATES_CACHE_KEY = "mujaini_updates_v1";
+const UPDATES_SEEN_KEY = "mujaini_updates_seen_v1"; // {items:{رقم: حالة}, notice: آخر رقم}
+const UPDATE_STATES = { pending: "قيد المراجعة", approved: "تم الاعتماد", rejected: "لم يُعتمد", answered: "وصل الرد", closed: "أُغلق" };
+let myUpdates = { items: [], notices: [] };
+let updatesLoadedAt = 0;
+let updatesLoading = null;
+
+function readStored(key, fallback) {
+  try { const value = JSON.parse(localStorage.getItem(key) || "null"); return value && typeof value === "object" ? value : fallback; }
+  catch (e) { return fallback; }
+}
+myUpdates = (stored => ({ items: Array.isArray(stored.items) ? stored.items : [], notices: Array.isArray(stored.notices) ? stored.notices : [] }))(readStored(UPDATES_CACHE_KEY, {}));
+
+function isUpdateNew(item) {
+  const seen = readStored(UPDATES_SEEN_KEY, {});
+  return item.status !== "pending" && item.status !== "closed" && (seen.items || {})[item.id] !== item.status;
+}
+function isNoticeNew(notice) { return notice.id > (Number(readStored(UPDATES_SEEN_KEY, {}).notice) || 0); }
+function countNewUpdates() { return myUpdates.items.filter(isUpdateNew).length + myUpdates.notices.filter(isNoticeNew).length; }
+
+function markUpdatesSeen() {
+  const seen = { items: {}, notice: 0 };
+  myUpdates.items.forEach(item => { seen.items[item.id] = item.status; });
+  seen.notice = Math.max(0, Number(readStored(UPDATES_SEEN_KEY, {}).notice) || 0, ...myUpdates.notices.map(n => Number(n.id) || 0));
+  try { localStorage.setItem(UPDATES_SEEN_KEY, JSON.stringify(seen)); } catch (e) {}
+  renderBell();
+}
+
+function renderBell() {
+  const count = countNewUpdates();
+  const badge = document.getElementById("bellCount");
+  badge.textContent = count > 9 ? "9+" : String(count);
+  badge.classList.toggle("hidden", !count);
+  document.getElementById("btnTopUpdates").setAttribute("aria-label", count ? "طلباتك وإشعاراتك، الجديد: " + count : "طلباتك وإشعاراتك");
+  try {
+    if (count && navigator.setAppBadge) navigator.setAppBadge(count).catch(() => {});
+    else if (!count && navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
+  } catch (e) {}
+}
+
+// يقرأ نتائج طلبات هذا الجهاز فقط
+function refreshUpdates() {
+  if (updatesLoading) return updatesLoading;
+  updatesLoadedAt = Date.now();
+  updatesLoading = (async () => {
+    const before = countNewUpdates();
+    try {
+      const { data, error } = await supabaseClient.rpc("my_updates", { p_device: deviceId() });
+      if (error || !data) { if (error) console.warn("Updates were not loaded.", error); return; }
+      myUpdates = { items: Array.isArray(data.items) ? data.items : [], notices: Array.isArray(data.notices) ? data.notices : [] };
+      try { localStorage.setItem(UPDATES_CACHE_KEY, JSON.stringify(myUpdates)); } catch (e) {}
+    } catch (e) { console.warn("Updates were not loaded.", e); return; }
+    finally { updatesLoading = null; }
+    renderBell();
+    if (document.getElementById("updatesModal").classList.contains("active")) { renderUpdates(); markUpdatesSeen(); }
+    else if (countNewUpdates() > before && currentView !== "admin") alert("عندك رد جديد من الإدارة. اضغط الجرس لتقرأه.");
+  })();
+  return updatesLoading;
+}
+
+function openUpdates() {
+  renderUpdates();
+  openModal("updatesModal");
+  markUpdatesSeen();
+  refreshUpdates();
+}
+
+function renderPushRow() {
+  const support = pushSupport();
+  const state = getPushState();
+  if (support === "ok" && state.on) {
+    return `<div class="push-row"><p>الإشعارات مفعّلة على هذا الجهاز.</p>
+      <div><button class="btn-soft" onclick="testPush()">تجربة</button><button class="btn-soft" onclick="disablePush()">إيقاف</button></div></div>`;
+  }
+  if (support === "ok") {
+    return `<div class="push-row"><p>فعّل الإشعارات ليصلك رد الإدارة وأخبار العائلة على جوالك.</p>
+      <div><button class="btn-main" onclick="enablePush()">تفعيل الإشعارات</button></div></div>`;
+  }
+  return `<div class="push-row"><p>${pushUnavailableText()}${support === "none" ? " نتيجة طلباتك تظهر هنا دائمًا." : ""}</p>
+    ${support === "install" ? `<div><button class="btn-main" onclick="openInstallHelp()">طريقة التثبيت</button></div>` : ""}</div>`;
+}
+
+function shortDate(value) {
+  const date = new Date(value);
+  return isNaN(date.getTime()) ? "" : date.toLocaleString("ar-u-nu-latn", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
+}
+
+function updateItemHtml(entry) {
+  const date = escapeHtml(shortDate(entry.at));
+  if (entry.notice) {
+    return `<div class="update-item${entry.fresh ? " is-new" : ""}">
+      <div class="update-title">${escapeHtml(entry.notice.title)}</div>
+      <div class="update-reply" style="border:0;margin:0;padding:0;">${escapeHtml(entry.notice.body)}</div>
+      <div class="update-date">${date}</div></div>`;
+  }
+  const item = entry.item;
+  const state = UPDATE_STATES[item.status] ? item.status : "pending";
+  return `<div class="update-item${entry.fresh ? " is-new" : ""}">
+    <div class="update-top"><div class="update-title">${escapeHtml(item.summary)}</div><span class="update-state is-${state}">${UPDATE_STATES[state]}</span></div>
+    <div class="update-date">${date}</div>
+    ${item.reply ? `<div class="update-reply"><b>${state === "answered" ? "رد الإدارة:" : "ملاحظة الإدارة:"}</b> ${escapeHtml(item.reply)}</div>` : ""}</div>`;
+}
+
+function renderUpdates() {
+  const entries = [
+    ...myUpdates.items.map(item => ({ item, at: item.updated_at || item.created_at, fresh: isUpdateNew(item) })),
+    ...myUpdates.notices.map(notice => ({ notice, at: notice.created_at, fresh: isNoticeNew(notice) }))
+  ].sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  document.getElementById("updatesBody").innerHTML = `
+    <div class="modal-title">طلباتك وإشعاراتك</div>
+    ${renderPushRow()}
+    ${entries.length ? `<div class="update-list">${entries.map(updateItemHtml).join("")}</div>`
+      : `<div class="modal-text">لم ترسل شيئًا بعد. افتح صفحة أي اسم واضغط «تعديل» لتصحيحه أو إضافة ابن، وتظهر نتيجة طلبك هنا.</div>`}
+    <button class="btn-soft" style="width:100%;margin-top:14px;" onclick="closeModal('updatesModal')">إغلاق</button>`;
+}
+
+// ---- بعد كل إرسال ----
+const SENT_TITLES = { edit: "وصل التعديل", add: "وصل طلب الإضافة", self: "وصل طلبك", info: "وصلت المعلومة", news: "وصل الخبر", message: "وصلت رسالتك" };
+
+function showSent(kind, what) {
+  const isMessage = kind === "message";
+  document.getElementById("sentBody").innerHTML = `
+    <div class="welcome-title">${SENT_TITLES[kind]}</div>
+    <div class="sent-what">${escapeHtml(what)}</div>
+    ${threadHtml(isMessage ? ["أُرسلت", "تقرؤها الإدارة", "الرد"] : ["أُرسل", "قيد المراجعة", "النتيجة"], 1)}
+    <div class="welcome-text">${isMessage ? "تقرأ الإدارة رسالتك، وإذا ردّت عليك يصلك إشعار." : "ستتم مراجعة طلبك، ويصلك إشعار بالنتيجة."}</div>
+    <div class="stack-actions" id="sentActions"></div>`;
+  renderSentActions();
+  // نافذة الإرسال تُغلق أولًا حتى لا تتداخل خانات الرجوع
+  whenHistorySettled().then(() => openModal("sentModal"));
+  refreshUpdates();
+}
+
+function renderSentActions() {
+  const box = document.getElementById("sentActions");
+  if (!box) return;
+  const support = pushSupport();
+  const push = support === "ok" && !getPushState().on ? `<button class="btn-main" onclick="enablePush()">تفعيل الإشعارات</button>`
+    : support === "install" ? `<div class="welcome-note" style="margin:0;">${pushUnavailableText()}</div><button class="btn-main" onclick="switchModal('sentModal', openInstallHelp)">طريقة التثبيت</button>` : "";
+  box.innerHTML = `${push}
+    <button class="btn-soft" onclick="switchModal('sentModal', openUpdates)">متابعة طلباتي</button>
+    <button class="${push ? "btn-soft" : "btn-main"}" onclick="closeModal('sentModal')">تمام</button>`;
+}
+
+function switchModal(from, open) {
+  closeModal(from);
+  whenHistorySettled().then(open);
+}
+
+// ================= طريقة التثبيت =================
+function openInstallHelp(system) {
+  const ios = system ? system === "ios" : isIosDevice();
+  const share = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.500 12 3l4 3.500M6 10.500H5V21h14V10.500h-1"/></svg>`;
+  document.getElementById("installHelpBody").innerHTML = `
+    <div class="modal-title">تثبيت التطبيق على الجوال</div>
+    <div class="seg">
+      <button class="btn-soft" aria-pressed="${ios}" onclick="openInstallHelp('ios')">آيفون</button>
+      <button class="btn-soft" aria-pressed="${!ios}" onclick="openInstallHelp('android')">أندرويد</button>
+    </div>
+    <ol class="steps">${ios ? `
+      <li>افتح الموقع في <b>سفاري</b>.</li>
+      <li>اضغط زر المشاركة ${share}. إذا لم يظهر، اضغط النقاط الثلاث أولًا.</li>
+      <li>انزل في القائمة واختر <b>إضافة إلى الشاشة الرئيسية</b>، ثم <b>إضافة</b>.</li>
+      <li>افتح التطبيق من الشاشة الرئيسية، واكتب اسمك، ثم فعّل الإشعارات من الجرس.</li>` : `
+      <li>افتح الموقع في <b>كروم</b>.</li>
+      <li>اضغط النقاط الثلاث أعلى الشاشة.</li>
+      <li>اختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>، ثم <b>تثبيت</b>.</li>
+      <li>افتح التطبيق من الشاشة الرئيسية، ثم فعّل الإشعارات من الجرس.</li>`}
+    </ol>
+    <button class="btn-main" style="width:100%;" onclick="closeModal('installHelpModal')">تمام</button>`;
+  openModal("installHelpModal");
+}
+
+// ================= بطاقة النسب =================
+let qrLibraryPromise = null;
+let lineageCardFile = null;
+
+function loadQrLibrary() {
+  if (window.qrcode) return Promise.resolve();
+  qrLibraryPromise = qrLibraryPromise || new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "vendor/qrcode-generator-2.0.4.js";
+    script.onload = resolve;
+    script.onerror = () => { qrLibraryPromise = null; script.remove(); reject(new Error("qr library")); };
+    document.head.appendChild(script);
+  });
+  return qrLibraryPromise;
+}
+
+function loadCardImage(src) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = reject;
+    image.src = src;
+  });
+}
+
+async function drawLineageCard(id) {
+  const W = 1080, H = 1350;
+  const canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  const c = canvas.getContext("2d");
+  const [emblem] = await Promise.all([
+    loadCardImage("emblem.webp"), loadQrLibrary(),
+    ...["700 90px Amiri", "400 44px Amiri", "500 30px Tajawal", "700 30px Tajawal"].map(font => document.fonts.load(font, "شجرة المجيني").catch(() => {}))
+  ]);
+  const GOLD = "#c6a45c", LIGHT = "#ecd9a4", PALE = "#dfe7ef";
+  c.direction = "rtl";
+  c.textBaseline = "alphabetic";
+
+  const sky = c.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, "#0b1c31"); sky.addColorStop(.55, "#17375c"); sky.addColorStop(1, "#0d2440");
+  c.fillStyle = sky; c.fillRect(0, 0, W, H);
+  // الموج أسفل البطاقة، كما في واجهة الموقع
+  [[1120, 46, "rgba(223,231,239,.07)"], [1165, 34, "rgba(223,231,239,.09)"], [1215, 26, "rgba(6,18,34,.55)"]].forEach(([y, height, fill], row) => {
+    c.beginPath(); c.moveTo(0, H); c.lineTo(0, y);
+    for (let x = 0; x <= W; x += 12) c.lineTo(x, y + Math.sin((x + row * 190) / 120) * height * .5);
+    c.lineTo(W, H); c.closePath(); c.fillStyle = fill; c.fill();
+  });
+  c.strokeStyle = GOLD; c.lineWidth = 3; c.strokeRect(36, 36, W - 72, H - 72);
+
+  c.save(); c.beginPath(); c.arc(W / 2, 158, 82, 0, Math.PI * 2); c.clip(); c.drawImage(emblem, W / 2 - 82, 76, 164, 164); c.restore();
+  c.beginPath(); c.arc(W / 2, 158, 83, 0, Math.PI * 2); c.lineWidth = 4; c.stroke();
+  c.textAlign = "center";
+  const fit = (text, font, size, max) => {
+    do { c.font = font.replace("$", size); if (c.measureText(text).width <= max) break; size -= 2; } while (size > 22);
+  };
+  c.fillStyle = PALE; c.font = "500 30px Tajawal"; c.fillText("شجرة عائلة محمد بن حميد المجيني", W / 2, 296);
+
+  // من الشخص إلى الجد الأول
+  const lineage = getLineage(id).slice().reverse().map(pid => people[pid].name);
+  const rest = lineage.slice(1);
+  c.fillStyle = LIGHT; fit(lineage[0], "700 $px Amiri", 104, W - 200); c.fillText(lineage[0], W / 2, rest.length ? 426 : 640);
+  if (rest.length) {
+    // السلسلة في وسط البطاقة مهما كان عدد الأجداد وطول الأسماء
+    const top = 500, bottom = 1060;
+    const gap = Math.min(118, (bottom - top) / rest.length);
+    const size = Math.min(56, Math.max(30, gap * .58));
+    const fontOf = i => (i === rest.length - 1 ? "700" : "400") + " " + size + "px Amiri";
+    const widest = Math.max(...rest.map((name, i) => { c.font = fontOf(i); return c.measureText(name).width; }));
+    const lineX = Math.min(W - 110, W / 2 + (Math.min(widest, W - 330) + 44) / 2);
+    const first = top + (bottom - top - gap * (rest.length - 1)) / 2 - 14;
+    c.strokeStyle = "rgba(198,164,92,.65)"; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(lineX, first); c.lineTo(lineX, first + gap * (rest.length - 1)); c.stroke();
+    c.textAlign = "right";
+    rest.forEach((name, i) => {
+      const y = first + gap * i, last = i === rest.length - 1;
+      c.beginPath(); c.arc(lineX, y, last ? 13 : 9, 0, Math.PI * 2); c.fillStyle = last ? LIGHT : "#17375c"; c.fill();
+      c.strokeStyle = GOLD; c.lineWidth = 3; c.stroke();
+      c.fillStyle = last ? LIGHT : "#ffffff"; fit(name, (last ? "700" : "400") + " $px Amiri", size, W - 330);
+      c.fillText(name, lineX - 44, y + size * .3);
+    });
+  }
+  c.textAlign = "right";
+
+  // الرمز يفتح صفحة الشخص
+  const qr = window.qrcode(0, "M");
+  qr.addData(personLink(id)); qr.make();
+  const n = qr.getModuleCount(), cell = Math.floor(210 / (n + 8)), box = cell * (n + 8), qx = 74, qy = H - 74 - box;
+  c.fillStyle = "#fbf7ee"; c.fillRect(qx, qy, box, box);
+  c.fillStyle = "#0b1c31";
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) c.fillRect(qx + (k + 4) * cell, qy + (r + 4) * cell, cell, cell);
+  c.fillStyle = LIGHT; c.font = "700 32px Tajawal"; c.fillText(generationLabelShort(getGeneration(id)), W - 80, H - 130);
+  c.fillStyle = PALE; c.font = "500 28px Tajawal"; c.fillText("امسح الرمز لفتح الصفحة", W - 80, H - 86);
+  return canvas;
+}
+
+async function openLineageCard(id) {
+  if (!people[id]) return;
+  lineageCardFile = null;
+  document.getElementById("cardBody").innerHTML = `<div class="modal-title">بطاقة النسب</div><div class="card-preview" aria-busy="true"></div>`;
+  openModal("cardModal");
+  try {
+    const canvas = await drawLineageCard(id);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    if (!blob) throw new Error("no image");
+    lineageCardFile = new File([blob], "بطاقة نسب " + people[id].name.replace(/[^\p{L}\p{N} ]/gu, "") + ".png", { type: "image/png" });
+    const url = URL.createObjectURL(blob);
+    const canShare = navigator.canShare && navigator.canShare({ files: [lineageCardFile] });
+    document.getElementById("cardBody").innerHTML = `
+      <div class="modal-title">بطاقة النسب</div>
+      <img class="card-preview" src="${url}" alt="بطاقة نسب ${escapeHtml(buildSimpleLineageFromPerson(id))}" />
+      <div class="stack-actions">
+        ${canShare ? `<button class="btn-main" onclick="shareLineageCard()">مشاركة الصورة</button>` : ""}
+        <button class="${canShare ? "btn-soft" : "btn-main"}" onclick="saveLineageCard()">حفظ الصورة</button>
+        <button class="btn-soft" onclick="closeModal('cardModal')">إغلاق</button>
+      </div>`;
+    document.querySelector("#cardBody img").addEventListener("load", () => URL.revokeObjectURL(url), { once: true });
+  } catch (e) {
+    console.error(e);
+    closeModal("cardModal");
+    alert("تعذر تجهيز البطاقة. تأكد من الإنترنت ثم حاول مرة ثانية.");
+  }
+}
+
+async function shareLineageCard() {
+  try { await navigator.share({ files: [lineageCardFile] }); }
+  catch (e) { if (!e || e.name !== "AbortError") saveLineageCard(); }
+}
+
+function saveLineageCard() {
+  if (!lineageCardFile) return;
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(lineageCardFile);
+  link.download = lineageCardFile.name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+
+// ================= من يقرب لك؟ =================
+const QUIZ_LENGTH = 7;
+const QUIZ_TOO_EASY = new Set(["أبوك", "أمك", "ابنك", "بنتك", "أخوك", "أختك"]);
+const QUIZ_BEST_KEY = "mujaini_quiz_best_v1";
+let quiz = null;
+
+function shuffled(list) {
+  const out = list.slice();
+  for (let i = out.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [out[i], out[k]] = [out[k], out[i]]; }
+  return out;
+}
+
+function openQuiz() {
+  const me = getMeId();
+  if (!me) { alert("اختر اسمك أولًا، ثم نسألك عن أقاربك."); openWelcome(); return; }
+  // صلات من كلمتين إلى ثلاث، والأسئلة موزعة على صلات مختلفة حتى لا تتكرر
+  const byLabel = new Map();
+  Object.keys(people).forEach(id => {
+    if (id === me || id === rootId) return;
+    const label = relationBetweenDeep(me, id).label;
+    if (!label || label.split(" ").length > 3 || QUIZ_TOO_EASY.has(label)) return;
+    if (!byLabel.has(label)) byLabel.set(label, { gender: inferGender(id), ids: [] });
+    byLabel.get(label).ids.push(id);
+  });
+  const questions = shuffled([...byLabel.keys()]).map(label => {
+    const { gender, ids } = byLabel.get(label);
+    const wrong = shuffled([...byLabel.keys()].filter(other => other !== label && byLabel.get(other).gender === gender)).slice(0, 3);
+    return wrong.length < 3 ? null : { id: ids[Math.floor(Math.random() * ids.length)], label, options: shuffled([label, ...wrong]) };
+  }).filter(Boolean).slice(0, QUIZ_LENGTH);
+  if (questions.length < 3) { alert("لا توجد أسماء كافية حول اسمك لعمل الاختبار."); return; }
+  quiz = { questions, at: 0, score: 0, answered: false };
+  renderQuiz();
+  openModal("quizModal");
+}
+
+function renderQuiz() {
+  const q = quiz.questions[quiz.at];
+  document.getElementById("quizBody").innerHTML = `
+    <div class="modal-title">من يقرب لك؟</div>
+    <div class="quiz-score">السؤال ${quiz.at + 1} من ${quiz.questions.length}، إجاباتك الصحيحة: ${quiz.score}</div>
+    <div class="quiz-name">${escapeHtml(getLineage(q.id).slice().reverse().slice(0, 4).map(id => givenName(people[id].name)).join(" "))}</div>
+    <div class="quiz-options">${q.options.map((label, i) => `<button onclick="answerQuiz(${i})">${escapeHtml(label)}</button>`).join("")}</div>
+    <div class="quiz-note" id="quizNote" role="status"></div>
+    <div class="stack-actions" id="quizActions"><button class="btn-soft" onclick="closeModal('quizModal')">إنهاء</button></div>`;
+}
+
+function answerQuiz(index) {
+  if (!quiz || quiz.answered) return;
+  quiz.answered = true;
+  const q = quiz.questions[quiz.at];
+  const right = q.options[index] === q.label;
+  if (right) quiz.score += 1;
+  document.querySelectorAll(".quiz-options button").forEach((button, i) => {
+    button.disabled = true;
+    if (q.options[i] === q.label) button.classList.add("is-right");
+    else if (i === index) button.classList.add("is-wrong");
+  });
+  const common = relationBetweenDeep(getMeId(), q.id).common;
+  document.getElementById("quizNote").textContent = (right ? "صحيح. " : "الجواب: " + q.label + ". ")
+    + (people[common] ? "يلتقي نسبكما عند " + givenName(people[common].name) + "." : "");
+  const last = quiz.at === quiz.questions.length - 1;
+  document.getElementById("quizActions").innerHTML = `<button class="btn-main" onclick="nextQuiz()">${last ? "النتيجة" : "السؤال التالي"}</button>`;
+  document.querySelector("#quizActions button").focus();
+}
+
+function nextQuiz() {
+  quiz.answered = false;
+  quiz.at += 1;
+  if (quiz.at < quiz.questions.length) { renderQuiz(); return; }
+  const total = quiz.questions.length, percent = quiz.score / total;
+  const best = Math.max(Number(readStored(QUIZ_BEST_KEY, {}).score) || 0, percent);
+  try { localStorage.setItem(QUIZ_BEST_KEY, JSON.stringify({ score: best })); } catch (e) {}
+  document.getElementById("quizBody").innerHTML = `
+    <div class="modal-title">${percent === 1 ? "ما شاء الله، تعرفهم كلهم" : percent >= .6 ? "تعرف أهلك زين" : "تعرّف على أهلك أكثر"}</div>
+    <div class="quiz-name">${quiz.score} من ${total}</div>
+    <div class="welcome-text">أفضل نتيجة لك: ${Math.round(best * 100)}%</div>
+    <div class="stack-actions">
+      <button class="btn-main" onclick="openQuiz()">جولة جديدة</button>
+      <button class="btn-soft" onclick="shareOrCopy('عرفت ${quiz.score} من ${total} في «من يقرب لك؟» في شجرة العائلة. جرّب أنت.', location.origin + location.pathname + '#quiz')">مشاركة النتيجة</button>
+      <button class="btn-soft" onclick="closeModal('quizModal')">إغلاق</button>
+    </div>`;
+}
+
+// ================= الاختصارات والإشعارات: أين تفتح =================
+function openAppRoute(route) {
+  const [name, detail] = route.split("=");
+  if (name === "updates") { openUpdates(); return; }
+  if (name === "quiz") { openQuiz(); return; }
+  if (name === "news") {
+    document.getElementById("newsBox").scrollIntoView({ block: "start" });
+    loadNews();
+    return;
+  }
+  if (name === "find") { document.getElementById("searchInput").focus(); return; }
+  if (name === "me") {
+    const me = getMeId();
+    if (me) showWhoAmIProfile(me); else if (!document.querySelector(".modal.active")) openWelcome();
+    return;
+  }
+  if (name === "admin") {
+    const tab = /^[a-z]+$/.test(detail || "") ? detail : "overview";
+    if (isAdminSession()) { refreshAdminAfterAction(tab); return; }
+    pendingAfterLogin = () => refreshAdminAfterAction(tab);
+    openAdminPassword("أدخل كلمة المرور لفتح صفحة الإدارة.");
+  }
+}
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("message", event => {
+    const message = event.data || {};
+    if (message.type === "push") { refreshUpdates(); loadNews(); return; }
+    if (message.type !== "open") return;
+    const route = String(message.url || "").split("#")[1] || "";
+    const name = route.split("=")[0];
+    if (!APP_ROUTES.includes(name)) return;
+    // داخل الإدارة لا نخرج منها: تُفتح النافذة المطلوبة فوقها فقط
+    if (currentView === "admin") { if (name === "admin" || name === "updates") openAppRoute(route); return; }
+    document.querySelectorAll(".modal.active").forEach(modal => (MODAL_CLOSERS[modal.id] || (() => modal.classList.remove("active")))());
+    whenHistorySettled().then(() => {
+      if (name === "news") goRoot();
+      openAppRoute(route);
+    });
+  });
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && Date.now() - updatesLoadedAt > 60000) { refreshUpdates(); loadNews(); }
+});
+renderBell();
+
+// ================= البحث بالصوت =================
+(function () {
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  // في تطبيق الآيفون المثبت لا يعمل التعرف على الصوت، فلا نعرض زرًا لا يفيد
+  if (!Recognition || (isIosDevice() && isAppInstalled())) return;
+  const button = document.getElementById("btnVoiceSearch");
+  const input = document.getElementById("searchInput");
+  const hint = input.placeholder;
+  let listening = null;
+  document.getElementById("searchBox").classList.add("has-mic");
+  button.classList.remove("hidden");
+
+  function stop() {
+    listening = null;
+    button.setAttribute("aria-pressed", "false");
+    input.placeholder = hint;
+  }
+  button.addEventListener("click", () => {
+    if (listening) { listening.stop(); return; }
+    const recognition = new Recognition();
+    recognition.lang = "ar-OM";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onresult = event => {
+      const text = String(event.results[0][0].transcript || "").replace(/[.،؟!]/g, " ").replace(/\s+/g, " ").trim();
+      if (!text) return;
+      input.value = text;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    recognition.onerror = event => {
+      if (event.error === "not-allowed" || event.error === "service-not-allowed") alert("اسمح للمتصفح باستخدام الميكروفون ثم حاول مرة ثانية.");
+      else if (event.error === "no-speech") alert("لم نسمع شيئًا. اضغط الميكروفون وقل الاسم.");
+      else if (event.error !== "aborted") alert("تعذر البحث بالصوت الآن. اكتب الاسم بدل ذلك.");
+    };
+    recognition.onend = stop;
+    try { recognition.start(); } catch (e) { stop(); return; }
+    listening = recognition;
+    button.setAttribute("aria-pressed", "true");
+    input.value = "";
+    input.placeholder = "قل الاسم الآن";
+  });
+})();
+</script>
 
 <script id="post-init-consolidated-patch">
 let quickRelationFirstId = null;
@@ -7510,7 +8634,7 @@ function canAccessAdminTab(name){
       const map = {
         "الرئيسية":"overview",
         "الرسائل":"messages",
-        "طلبات الإضافة":"requests",
+        "الطلبات":"requests",
         "المسجلون":"visitors",
         "الأخبار":"news",
         "إضافة وتعديل":"add",
@@ -7545,7 +8669,7 @@ function canAccessAdminTab(name){
     if (getCurrentAdminPermissions().role === "editor_admin") {
       help.innerHTML = `
         <strong>صلاحيات هذا الأدمن:</strong><br>
-        - قبول طلبات الإضافة<br>
+        - قبول طلبات الإضافة والتعديل<br>
         - المراجعة<br>
         - الإضافة والتعديل<br>
         - إدارة معلومات شاركنا بمعلومة<br>
@@ -7626,25 +8750,20 @@ function openRequestReadModal(id){
 function openRequestReadModalByData(_id, r){
   const body = document.getElementById('requestReadBody');
   if(!body) return;
-  const raw = String(r.details||"");
-  let src="", main=raw;
-  if(raw.startsWith("[[SOURCE]]")){
-    const rest = raw.slice(10);
-    const parts = rest.split(/\n\n/);
-    src = (parts.shift()||"").trim();
-    main = parts.join("\n\n").trim();
-  }
+  const info = r.children_text === "INFO_SHARE" ? parseApprovedInfoDetails(String(r.details || "")) : { source: "", body: String(r.details || "") };
+  const src = info.source, main = info.body;
   body.innerHTML = `
-    <div><strong>النوع:</strong> ${r.children_text === "INFO_SHARE" ? "قصة/معلومة" : "إضافة"}</div>
+    <div><strong>النوع:</strong> ${requestKindLabel(r)}</div>
     <div><strong>الاسم المرتبط:</strong> ${escapeHtml((people[r.parent_id] ? people[r.parent_id].name : r.parent_id) || "غير معروف")}</div>
-    ${r.sender_name ? `<div><strong>المرسل:</strong> ${escapeHtml(r.sender_name)}</div>` : ""}
+    ${senderLineHtml("requests", r.id, r.sender_name)}
+    ${info.title ? `<div><strong>العنوان:</strong> ${escapeHtml(info.title)}</div>` : ""}
     ${r.child_name ? `<div><strong>الاسم المستهدف:</strong> ${escapeHtml(r.child_name)}</div>` : ""}
     ${src ? `<div><strong>المصدر:</strong> ${escapeHtml(src)}</div>` : ""}
     ${r.children_text && r.children_text !== "INFO_SHARE" ? `<div><strong>الأبناء المقترحون:</strong> ${escapeHtml(String(r.children_text).trim().replace(/\s*\n+\s*/g, "، "))}</div>` : ""}
     ${main ? `<div class="subbox" style="margin-top:10px;white-space:pre-line;max-height:45vh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;">${escapeHtml(main)}</div>` : ""}
     <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="btn-ok" onclick="markSupabaseRequestDone(${jsArg(r.id)}); closeRequestReadModal();">${r.children_text === "INFO_SHARE" ? "اعتماد القصة/المعلومة" : "اعتماد"}</button>
-      <button class="btn-danger" onclick="deleteSupabaseRequest(${jsArg(r.id)}); closeRequestReadModal();">حذف</button>
+      <button class="btn-ok" onclick="markSupabaseRequestDone(${jsArg(r.id)}); closeRequestReadModal();">${requestApproveLabel(r)}</button>
+      <button class="btn-danger" onclick="deleteSupabaseRequest(${jsArg(r.id)}); closeRequestReadModal();">رفض</button>
     </div>
   `;
   const m = document.getElementById('requestReadModal');
@@ -8043,6 +9162,7 @@ function rejectPendingDelete(id){
     ["btnTopWho", () => showWhoAmI()],
     ["btnTopTree", () => showTreeDiagram()],
     ["btnHeroTree", () => showTreeDiagram()],
+    ["btnTopUpdates", () => openUpdates()],
     ["btnTopAdmin", () => openAdminPassword()],
     ["btnToolbarRoot", () => goRoot()],
     ["btnToolbarBack", () => goBack()],
@@ -8064,7 +9184,7 @@ function rejectPendingDelete(id){
   (function(){
     const installBtn = document.getElementById("btnInstallApp");
     const isStandalone = isAppInstalled();
-    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isIos = isIosDevice();
     let deferredInstallPrompt = null;
 
     window.addEventListener("beforeinstallprompt", function(e){
@@ -8076,7 +9196,7 @@ function rejectPendingDelete(id){
     // آيفون لا يعرض نافذة تثبيت: نشرح الخطوتين
     if (installBtn && isIos && !isStandalone) installBtn.classList.remove("hidden");
 
-    window.canInstallApp = () => !isStandalone && (!!deferredInstallPrompt || isIos);
+    window.canInstallApp = () => !isStandalone && (!!deferredInstallPrompt || isIos || /android/i.test(navigator.userAgent));
     function refreshInstallButtons() {
       if (currentView === "tree") renderMePanel(currentPerson);
       else if (currentView === "whoami-profile") renderWhoAmIActions(currentPerson);
@@ -8091,7 +9211,7 @@ function rejectPendingDelete(id){
         refreshInstallButtons();
         return;
       }
-      alert("في سفاري: اضغط زر المشاركة ثم اختر «إضافة إلى الشاشة الرئيسية».");
+      openInstallHelp();
     };
     if (installBtn) installBtn.addEventListener("click", window.installApp);
     window.addEventListener("appinstalled", function(){
@@ -8575,7 +9695,8 @@ document.addEventListener("click", function(e){
 // الضغط مرتين على زر الحفظ أو الإرسال ينفّذ العملية مرة واحدة
 ["markSupabaseRequestDone", "adminAddPerson", "executeSpouseCopy", "importBackup", "undoArchiveAction",
  "confirmPendingDelete", "submitAddRequest", "submitPublicMessage", "submitShareInfo",
- "submitNews", "sendWelcomeRequest", "approveNews", "deleteNews", "deleteVisitor"].forEach(function(name){
+ "submitNews", "sendWelcomeRequest", "approveNews", "deleteNews", "deleteVisitor",
+ "submitSuggestEdit", "submitDecision", "publishAdminNews", "enablePush", "disablePush", "toggleAdminPush"].forEach(function(name){
   const original = window[name];
   let running = false;
   window[name] = async function(){
