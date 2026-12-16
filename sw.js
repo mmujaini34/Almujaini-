@@ -1,12 +1,13 @@
 /* شجرة عائلة المجيني — عامل الخدمة
    يجعل الموقع يفتح بدون إنترنت. البيانات الحية (الأسماء، الرسائل، الإدارة) لا تُخزَّن هنا:
    الصفحة نفسها تحفظ آخر نسخة من الأسماء في الجهاز. */
-const CACHE = "mujaini-tree-v1";
+const CACHE = "mujaini-tree-v2";
 const CORE = [
   "./",
   "emblem.webp",
   "bg-mujaini.jpg",
   "manifest.webmanifest",
+  "vendor/supabase-2.120.1.js",
   "icons/icon-192.png",
   "icons/icon-512.png"
 ];
