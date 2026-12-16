@@ -479,7 +479,7 @@
     background:var(--main);
     color:var(--gold-light);
   }
-  .stats{display:grid;grid-template-columns:repeat(3, 1fr);gap:8px;margin-top:10px;text-align:center}
+  .stats{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:10px;text-align:center}
   .stats > div{background:var(--tint);border-radius:12px;padding:6px 4px 5px}
   .stats b{display:block;font-size:17px;font-weight:700;line-height:1.35;color:var(--main)}
   .stats span{display:block;font-size:12px;color:var(--muted)}
@@ -565,6 +565,96 @@
     transform:translateX(-50%);
     background:linear-gradient(var(--gold-bright), var(--accent-line));
   }
+
+  .person-lineage{margin-top:6px;font-size:18px;font-weight:400;line-height:1.8;color:var(--text)}
+  .person-relation{margin-top:4px;font-size:19px;font-weight:400;line-height:1.7;color:var(--gold)}
+  .person-note{margin-top:4px;font-family:var(--font-ui);font-size:14px;font-weight:400;line-height:1.8;color:var(--muted)}
+  .person-title .status-badge{font-family:var(--font-ui);font-weight:400;margin-top:8px}
+  .person-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
+  .person-actions button{font-family:var(--font-ui);padding:8px 14px 5px;border-radius:999px;font-size:13.5px}
+  .whoami-card .person-actions{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+
+  /* شريط "من أنت في الشجرة؟" */
+  .me-panel{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px 16px;
+    margin-bottom:12px;
+    padding:14px 16px 12px;
+    background:linear-gradient(180deg, rgba(var(--gold-rgb),.16), rgba(var(--gold-rgb),.06));
+    border:1px solid rgba(var(--gold-rgb),.5);
+    border-radius:var(--radius);
+  }
+  .me-text{flex:1 1 260px;min-width:0}
+  .me-title{font-family:var(--font-display);font-size:22px;font-weight:700;line-height:1.5;color:var(--gold-light)}
+  .me-sub{font-size:14px;line-height:1.8;color:var(--on-dark)}
+  .me-actions{display:flex;flex-wrap:wrap;gap:8px}
+
+  /* نتيجة صلة القرابة: الجواب ثم الطريق بين الاسمين */
+  .rel-answer{
+    margin:4px 0 10px;
+    text-align:center;
+    font-family:var(--font-display);
+    font-size:27px;
+    font-weight:700;
+    line-height:1.6;
+    color:var(--main);
+  }
+  .rel-names{display:grid;gap:2px;text-align:center;font-size:13.5px;line-height:1.8;color:var(--muted)}
+  .rel-path{display:flex;flex-direction:column;align-items:center;margin:16px 0 4px}
+  .rel-node{
+    position:relative;
+    min-width:104px;
+    max-width:100%;
+    padding:7px 14px 5px;
+    font-family:var(--font-display);
+    font-size:17px;
+    font-weight:700;
+    line-height:1.5;
+    color:var(--text);
+    background:var(--surface);
+    border:1px solid var(--accent-line);
+    border-radius:12px;
+  }
+  .rel-node.is-end{background:var(--main);color:var(--gold-light);border-color:var(--gold-bright)}
+  .rel-branches{position:relative;display:flex;justify-content:center;align-items:flex-start;width:100%;max-width:340px}
+  .rel-branch{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center}
+  .rel-branch .rel-node{margin-top:18px}
+  .rel-branch .rel-node::before{
+    content:"";
+    position:absolute;
+    left:50%;
+    bottom:100%;
+    width:2px;
+    height:18px;
+    transform:translateX(-50%);
+    background:var(--gold-bright);
+  }
+  .rel-branches.is-split{margin-top:14px}
+  .rel-branches.is-split::before{
+    content:"";
+    position:absolute;
+    top:0;
+    right:25%;
+    left:25%;
+    height:2px;
+    background:var(--gold-bright);
+  }
+  .rel-branches.is-split::after{
+    content:"";
+    position:absolute;
+    left:50%;
+    bottom:100%;
+    width:2px;
+    height:14px;
+    transform:translateX(-50%);
+    background:var(--gold-bright);
+  }
+  .rel-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .rel-buttons button{flex:1 1 auto}
+  .tree-relation{font-size:16px;font-weight:400;color:var(--gold)}
 
   /* ---------- 8) نبذة / من أكون ---------- */
   .about-wrap{position:relative}
@@ -789,6 +879,7 @@
   .admin-section.active{display:block;animation:fadeIn .25s ease}
   .picker-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:8px}
   .picker-row > div:first-child{font-family:var(--font-display);font-size:19px;font-weight:700}
+  .picker-row > .picker-found{font-size:17px;line-height:1.7}
   .picker-actions{display:flex;gap:8px;flex-wrap:wrap}
   .picker-path{background:var(--tint);border:1px dashed var(--accent-line);padding:10px;border-radius:12px;line-height:1.9}
 
@@ -955,7 +1046,7 @@
     </div>
 
     <div class="search-box">
-      <input id="searchInput" type="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث بالاسم ثم اسم الأب، مثل: محمد علي حسن" />
+      <input id="searchInput" type="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث بالاسم ثم اسم الأب" />
     </div>
 
     <div class="toolbar">
@@ -963,6 +1054,8 @@
       <button id="btnToolbarBack" class="btn-main">رجوع خطوة</button>
       <button id="btnToolbarShare" class="btn-main">مشاركة الرابط</button>
           </div>
+
+    <div class="me-panel" id="mePanel"></div>
 
     <div class="title" id="title">محمد حميد المجيني</div>
     <div class="breadcrumb" id="breadcrumb"></div>
@@ -3488,9 +3581,7 @@ if (!h || h.startsWith("search=")) {
       if (currentView === "whoami-profile") url = base + "#whoami-person=" + currentPerson;
       if (currentView === "diagram") url = base + (diagramState.selected === rootId ? "#tree" : "#tree=" + diagramState.selected);
       if (currentView === "hierarchy") url = base + "#hierarchy=" + hierarchyTrail[hierarchyTrail.length - 1];
-      copyToClipboard(url)
-        .then(() => alert("تم نسخ الرابط"))
-        .catch(() => alert("تعذر النسخ. الرابط: " + url));
+      shareOrCopy("شجرة عائلة محمد بن حميد المجيني", url);
     }
 
     function openWhatsApp(id) {
@@ -3793,8 +3884,8 @@ function buildSimpleLineageFromPerson(id) {
         lines.push(`ويمتد نسبه في الشجرة إلى محمد بن حميد المجيني، ويقع ضمن الجيل ${generation} من هذا التسلسل المبارك.`);
         if (parentId) lines.push(`${inferGender(parentId) === "f" ? "والدته هي" : "والده هو"}: ${people[parentId].name}.`);
         if (siblings.length) lines.push(`وإخوته المسجلون في الشجرة هم: ${siblings.join("، ")}.`);
-        if (children.length) lines.push(`وأبناؤه المسجلون في الشجرة هم: ${children.join("، ")}, ما شاء الله.`);
-        if (grandchildren.length) lines.push(`وإذا كان له أحفاد مسجلون في الشجرة، فيظهر هنا: لديه أحفاد، ما شاء الله، ربي يحفظهم ويجعلهم قرة عين له.`);
+        if (children.length) lines.push(`وأبناؤه المسجلون في الشجرة هم: ${children.join("، ")}، ما شاء الله.`);
+        if (grandchildren.length) lines.push(`وعدد أحفاده المسجلين في الشجرة ${grandchildren.length}، ما شاء الله، ربي يحفظهم ويجعلهم قرة عين له.`);
         lines.push(`ومن النبذة الخاصة به في هذا العمل، أنه من الأسماء التي ارتبطت بجمع هذه الشجرة والعناية بها، وقد استغرق هذا العمل في جمعه وترتيبه ومراجعته وإعداده أكثر من خمس سنوات، في سبيل حفظ الأسماء، وربط الفروع، وتوثيق التسلسل، وإظهار هذا الإرث العائلي بصورة مرتبة ومشرفة تليق بالجميع.`);
         lines.push(`كما تتضمن هذه الصفحة رسالة شكر وامتنان لكل من تعاون في هذا العمل، وساهم في جمع الأسماء، أو تصحيح المعلومات، أو ربط الفروع، أو دعم هذا المشروع بالكلمة الطيبة والاهتمام والمتابعة، فلكل من كانت له بصمة فيه جزيل الشكر والتقدير والدعاء.`);
         lines.push(`اللهم بارك له في عمره وأهله وذريته، واجعل له ذكرًا طيبًا في الدنيا، ونورًا ورحمة في الآخرة، واحفظه ومن يحب، واغفر له ولوالديه ولجميع الأحياء والأموات من أهله وقرابته.`);
@@ -3803,13 +3894,13 @@ function buildSimpleLineageFromPerson(id) {
 
       const pronoun = gender === "f" ? "أنتِ" : "أنتَ";
       const lines = [];
-      lines.push(`${pronoun} ${lineageText},`);
+      lines.push(`${pronoun} ${lineageText}.`);
       lines.push(`ويمتد نسبك في الشجرة إلى محمد بن حميد المجيني، ${gender === "f" ? "وتقعين" : "وتقع"} ضمن الجيل ${generation} من هذا التسلسل المبارك.`);
       if (parentId) lines.push(`${inferGender(parentId) === "f" ? "والدتك هي" : "والدك هو"}: ${people[parentId].name}.`);
       if (siblings.length) lines.push(`وإخوتك المسجلون في الشجرة هم: ${siblings.join("، ")}.`);
-      if (children.length) lines.push(`وأبناؤك المسجلون هم: ${children.join("، ")}, ما شاء الله.`);
+      if (children.length) lines.push(`وأبناؤك المسجلون هم: ${children.join("، ")}، ما شاء الله.`);
       else lines.push(`ولا يظهر في الشجرة الحالية أبناء مسجلون لك.`);
-      if (grandchildren.length) lines.push(`وإذا كان لك أحفاد مسجلون في الشجرة، فيظهر هنا: لديك أحفاد، ما شاء الله، ربي يحفظهم ويجعلهم قرة عين لك.`);
+      if (grandchildren.length) lines.push(`وعدد أحفادك المسجلين في الشجرة ${grandchildren.length}، ما شاء الله، ربي يحفظهم ويجعلهم قرة عين لك.`);
       lines.push(`اللهم احفظ أحياءنا، وارحم أمواتنا، وبارك لنا في الذرية والأهل، واجعل هذا العمل شاهدًا لنا لا علينا، وسببًا في صلة الرحم والمودة والدعاء الطيب.`);
       return lines.join("\n\n");
     }
@@ -3817,13 +3908,26 @@ function buildSimpleLineageFromPerson(id) {
     function typeWriterText(el, text, speed = 14) {
       el.textContent = "";
       let i = 0;
+      el.onclick = () => { i = text.length; el.textContent = text; };
       function tick() {
-        if (i >= text.length) return;
+        if (i >= text.length || !el.isConnected) return;
         el.textContent += text.charAt(i);
         i += 1;
         setTimeout(tick, speed);
       }
       tick();
+    }
+
+    function renderWhoAmIActions(id) {
+      const box = document.getElementById("whoAmIActions");
+      if (!box || !people[id]) return;
+      box.innerHTML = `
+        ${getMeId() === id
+          ? `<button class="btn-soft" onclick="setMe('')">هذا ليس أنا</button>`
+          : `<button class="btn-main" onclick="setMe('${id}')">هذا أنا، احفظ اسمي</button>`}
+        <button class="btn-soft" onclick="showPersonPage('${id}')">فتح الصفحة</button>
+        <button class="btn-soft" onclick="showTreeDiagram('${id}')">عرض في الشجرة</button>
+        <button class="btn-soft" onclick="sharePerson('${id}')">مشاركة</button>`;
     }
 
     function showWhoAmIProfile(id, pushHash = true) {
@@ -3839,10 +3943,12 @@ function buildSimpleLineageFromPerson(id) {
         <div class="whoami-bg panel" style="padding:14px;">
           <div class="whoami-card ${special ? "special-person" : ""}">
             ${special ? `<div class="special-mark">✦</div>` : ""}
-            <div id="whoAmITypedText"></div>
+            <div id="whoAmITypedText" title="اضغط لإظهار النص كاملًا"></div>
+            <div id="whoAmIActions" class="person-actions"></div>
           </div>
         </div>
       `;
+      renderWhoAmIActions(id);
       typeWriterText(document.getElementById("whoAmITypedText"), buildWhoAmIText(id), 14);
       if (pushHash) pushView({ whoamiPerson:id }, location.pathname + `#whoami-person=${id}`);
     }
@@ -4236,6 +4342,7 @@ function buildSimpleLineageFromPerson(id) {
             ${renderAvatar(id, "avatar avatar-lg")}
             <div>${escapeHtml(person.name)}</div>
             ${renderPersonSub(id)}
+            ${renderPersonHeadDetails(id)}
             <div class="edit-chip" role="button" tabindex="0" title="تعديل هذا الاسم (بكلمة المرور)" onclick="requestPersonEdit('${id}')">تعديل</div>
           </div>
           ${renderApprovedInfoBox(id)}
@@ -4243,7 +4350,6 @@ function buildSimpleLineageFromPerson(id) {
             children.length
               ? `<div class="cards">${children.map(cid => renderCard(cid)).join("")}</div>`
               : `<div class="card no-children" style="cursor:default;">
-                  <div class="meta lineage-line">${renderLineageHighlighted(id)}</div>
                   <div class="meta">لا توجد أسماء أبناء مسجلة لهذا الشخص.</div>
                   <div style="margin:10px 0 12px;">
                     <button class="btn-soft" onclick="showConfirmModal('${id}')">طلب إضافة أو تعديل عبر واتساب</button>
@@ -4435,7 +4541,7 @@ function buildSimpleLineageFromPerson(id) {
       const id = diagramState.selected;
       if (!bar || !people[id]) return;
       bar.innerHTML = `
-        <div class="who">${escapeHtml(buildSimpleLineageFromPerson(id))}${people[id].deceased ? ` <span class="mercy">${mercyPhrase(id)}</span>` : ""}</div>
+        <div class="who">${escapeHtml(buildSimpleLineageFromPerson(id))}${people[id].deceased ? ` <span class="mercy">${mercyPhrase(id)}</span>` : ""}${relationToMe(id) ? `<div class="tree-relation">${inferGender(id) === "f" ? "هي" : "هو"} ${escapeHtml(relationToMe(id))}</div>` : ""}</div>
         <div class="tree-bar-actions">
           <button class="btn-main" onclick="showPersonPage('${id}')">فتح الصفحة</button>
           <button class="btn-soft" onclick="openLineageModal('${id}')">النسب</button>
@@ -4580,6 +4686,15 @@ function buildSimpleLineageFromPerson(id) {
       if (pushHash) pushView({ hierarchy:startId }, location.pathname + "#hierarchy=" + startId);
     }
 
+    // فتح فرع شخص في الصفحة الرئيسية مع مساره الكامل ورابطه
+    function openBranchView(id) {
+      if (!people[id]) return;
+      document.getElementById("searchInput").value = "";
+      historyStack = getLineage(id);
+      pushView({ personId: id }, location.pathname + "#" + id);
+      render(id);
+    }
+
     function buildTrailForHierarchy(id) {
       const path = getLineage(id);
       return path.length ? path : [rootId];
@@ -4602,7 +4717,7 @@ function buildSimpleLineageFromPerson(id) {
           <div class="top-note">اضغط على الاسم لفتح صفحة الفرع، أو على زر هرم داخل البطاقة لفتح هرم هذا الشخص فقط.</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px;">
             <button class="btn-main" onclick="showHierarchyPage(rootId)">الرجوع لأصل الهرم</button>
-            <button class="btn-soft" onclick="showTreePage(); render('${selected}')">فتح داخل الشجرة</button>
+            <button class="btn-soft" onclick="openBranchView('${selected}')">فتح داخل الشجرة</button>
             <button class="btn-soft" onclick="openLineageModal('${selected}')">عرض النسب الفردي</button>
             <button class="btn-soft" onclick="showTreeDiagram('${selected}')">الشجرة المرسومة</button>
           </div>
@@ -4959,6 +5074,7 @@ function buildSimpleLineageFromPerson(id) {
                 إجمالي الأفراد: <strong>${totalPeopleCount()}</strong><br>
                 عدد الرسائل: <strong>${messagesData.length}</strong><br>
                 عدد الطلبات: <strong>${requestsData.length}</strong><br>
+                ${window.currentAdminRole === "master" ? `طلبات الحذف المعلّقة: <strong>${(appState.pendingDeleteRequests || []).length}</strong><br>` : ""}
                 عدد السجلات في الأرشيف: <strong>${appState.changeLog.length}</strong>
               </div>
             </div>
@@ -5698,10 +5814,130 @@ function renderQuickBranches() {
   const children = people[currentPerson]?.children || [];
   children.forEach(id => {
     const btn = document.createElement("button");
-    btn.textContent = people[id].name + " (" + getChildrenCount(id) + ")";
+    btn.textContent = people[id].name + (appState.settings.showCounts ? " (" + getChildrenCount(id) + ")" : "");
     btn.onclick = () => handleClick(id);
     box.appendChild(btn);
   });
+}
+
+// ---- "هذا أنا": الزائر يختار اسمه مرة واحدة، ويُحفظ في جهازه فقط ----
+const ME_STORAGE_KEY = "mujaini_me_v1";
+let meFallbackId = ""; // إذا منع المتصفح الحفظ يبقى الاختيار حتى إغلاق الصفحة
+
+function getMeId() {
+  let id = meFallbackId;
+  try { id = localStorage.getItem(ME_STORAGE_KEY) || meFallbackId; } catch (e) {}
+  return id && people[id] ? id : "";
+}
+
+function setMe(id) {
+  meFallbackId = id && people[id] ? id : "";
+  try {
+    if (meFallbackId) localStorage.setItem(ME_STORAGE_KEY, meFallbackId);
+    else localStorage.removeItem(ME_STORAGE_KEY);
+  } catch (e) {}
+  if (meFallbackId) alert("أهلًا " + givenName(people[id].name) + ". افتح صفحة أي شخص وتظهر لك صلته بك.");
+  refreshAfterMeChange();
+}
+
+function refreshAfterMeChange() {
+  if (currentView === "whoami-profile") { renderWhoAmIActions(currentPerson); return; }
+  if (currentView === "person" || currentView === "diagram" || currentView === "tree") refreshCurrentViewAfterDataLoad();
+}
+
+function chooseMe() {
+  openTreePicker("اختر اسمك", id => setMe(id));
+}
+
+// "عمتك"، "حفيد خالك"... أو نص فارغ إذا لم يختر الزائر اسمه
+function relationToMe(id) {
+  const me = getMeId();
+  if (!me || me === id || !people[id]) return "";
+  return relationBetweenDeep(me, id).label;
+}
+
+// الصلة بصيغة الغائب: "ابن عمك" بالنسبة إلى خديجة ← "ابن عم خديجة"
+const RELATION_OF = {
+  "أبوك": "والد", "أبيك": "والد", "أمك": "والدة", "جدك": "جد", "جدتك": "جدة",
+  "ابنك": "ابن", "بنتك": "بنت", "حفيدك": "حفيد", "حفيدتك": "حفيدة",
+  "أخوك": "أخو", "أخيك": "أخي", "أختك": "أخت",
+  "عمك": "عم", "عمتك": "عمة", "خالك": "خال", "خالتك": "خالة"
+};
+
+function relationSentence(idA, idB, label) {
+  const nameA = givenName(people[idA].name);
+  const nameB = givenName(people[idB].name);
+  if (idA === idB) return nameB + (inferGender(idB) === "f" ? " هي نفس الشخص" : " هو نفس الشخص");
+  if (idA === getMeId()) return nameB + " " + label;
+  const words = label.split(" ");
+  const last = words.pop();
+  return [nameB, ...words, RELATION_OF[last] || last, nameA].join(" ");
+}
+
+// المشاركة: نافذة الجوال (واتساب وغيره)، وعلى الكمبيوتر يُنسخ الرابط
+async function shareOrCopy(text, url) {
+  if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
+    try { await navigator.share({ title: document.title, text, url }); return; }
+    catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  copyToClipboard(text + "\n" + url)
+    .then(() => alert("تم النسخ. الصقه في واتساب أو أي مكان."))
+    .catch(() => alert("تعذر النسخ. الرابط: " + url));
+}
+
+function personLink(id) {
+  return location.origin + location.pathname + "?person=" + id;
+}
+
+function sharePerson(id) {
+  if (!people[id]) return;
+  shareOrCopy(buildSimpleLineageFromPerson(id) + " في شجرة عائلة محمد بن حميد المجيني", personLink(id));
+}
+
+// شريط الترحيب في الصفحة الرئيسية
+function renderMePanel(id) {
+  const box = document.getElementById("mePanel");
+  if (!box) return;
+  box.classList.toggle("hidden", id !== rootId);
+  if (id !== rootId) return;
+  const me = getMeId();
+  box.innerHTML = me ? `
+    <div class="me-text">
+      <div class="me-title">أهلًا ${escapeHtml(givenName(people[me].name))}</div>
+      <div class="me-sub">${escapeHtml(buildSimpleLineageFromPerson(me))}</div>
+    </div>
+    <div class="me-actions">
+      <button class="btn-main" onclick="showPersonPage('${me}')">صفحتي</button>
+      <button class="btn-soft" onclick="showTreeDiagram('${me}')">مكاني في الشجرة</button>
+      <button class="btn-soft" onclick="chooseMe()">تغيير الاسم</button>
+    </div>` : `
+    <div class="me-text">
+      <div class="me-title">من أنت في الشجرة؟</div>
+      <div class="me-sub">اختر اسمك مرة واحدة، وتظهر لك صلتك بكل شخص تفتح صفحته. الاختيار يبقى في جهازك فقط.</div>
+    </div>
+    <div class="me-actions"><button class="btn-main" onclick="chooseMe()">اختيار اسمي</button></div>`;
+}
+
+// رأس صفحة الشخص: النسب والصلة والملاحظة والأزرار
+function renderPersonHeadDetails(id) {
+  const person = people[id];
+  const me = getMeId();
+  const relation = relationToMe(id);
+  const status = appState.settings.showStatuses ? getStatus(id) : "";
+  return `
+    ${id !== rootId ? `<div class="person-lineage">${renderLineageHighlighted(id)}</div>` : ""}
+    ${relation ? `<div class="person-relation">${inferGender(id) === "f" ? "هي" : "هو"} <b>${escapeHtml(relation)}</b></div>` : ""}
+    ${me === id ? `<div class="person-relation">هذه صفحتك</div>` : ""}
+    ${person.note ? `<div class="person-note">${escapeHtml(person.note)}</div>` : ""}
+    ${status ? `<div class="status-badge">${escapeHtml(status)}</div>` : ""}
+    <div class="person-actions">
+      <button class="btn-soft" onclick="openQuickRelationFrom('${id}')">صلة القرابة</button>
+      <button class="btn-soft" onclick="openLineageModal('${id}')">النسب</button>
+      <button class="btn-soft" onclick="showTreeDiagram('${id}')">عرض في الشجرة</button>
+      <button class="btn-soft" onclick="sharePerson('${id}')">مشاركة</button>
+      ${me === id ? `<button class="btn-soft" onclick="setMe('')">هذا ليس أنا</button>`
+        : me ? "" : `<button class="btn-main" onclick="setMe('${id}')">هذا أنا</button>`}
+    </div>`;
 }
 
 // ---- أجزاء البطاقة المشتركة بين كل الصفحات ----
@@ -5744,7 +5980,7 @@ function renderCardHead(id, extraHtml = "") {
 function renderCardStats(id) {
   return `
       <div class="stats">
-        <div><b>${getChildrenCount(id)}</b><span>الأبناء</span></div>
+        ${appState.settings.showCounts ? `<div><b>${getChildrenCount(id)}</b><span>الأبناء</span></div>` : ""}
         <div><b>${getGrandchildren(id).length}</b><span>الأحفاد</span></div>
         <div><b>${getDescendantsCount(id)}</b><span>الذرية</span></div>
       </div>`;
@@ -5799,6 +6035,7 @@ function render(id) {
   renderBreadcrumb();
   renderQuickBranches();
   renderInfoBar(id);
+  renderMePanel(id);
 
   const content = document.getElementById("content");
   const children = people[id].children || [];
@@ -5836,6 +6073,7 @@ function renderSearchResults(keyword) {
   currentView = "tree";
   showTreePage();
   document.getElementById("mainPage").classList.remove("is-root");
+  document.getElementById("mePanel").classList.add("hidden");
   document.getElementById("title").textContent = "نتائج البحث";
   document.getElementById("breadcrumb").innerHTML = "";
   document.getElementById("quickBranches").innerHTML = "";
@@ -5951,8 +6189,9 @@ function renderSearchResults(keyword) {
       modal.innerHTML = `
         <div class="modal-box" style="max-width:720px;">
           <div class="modal-title" id="treePickerTitle">اختيار من الشجرة</div>
+          <input class="field" id="treePickerSearch" type="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث بالاسم ثم اسم الأب" style="margin-bottom:10px;" />
           <div class="picker-path" id="treePickerPath"></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;">
+          <div id="treePickerNav" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;">
             <button class="btn-soft" onclick="treePickerGoRoot()">الرجوع للأصل</button>
             <button class="btn-soft" onclick="treePickerGoUp()">رجوع مستوى</button>
             <button class="btn-main" onclick="treePickerSelectCurrent()">اختيار هذا الاسم</button>
@@ -5963,6 +6202,7 @@ function renderSearchResults(keyword) {
           </div>
         </div>`;
       document.body.appendChild(modal);
+      document.getElementById("treePickerSearch").addEventListener("input", renderTreePicker);
     }
 
     let treePickerState = { currentId: rootId, onSelect: null, title: "اختيار من الشجرة" };
@@ -5970,6 +6210,7 @@ function renderSearchResults(keyword) {
     function openTreePicker(title, onSelect, startId = rootId) {
       ensureTreePickerUI();
       treePickerState = { currentId: startId || rootId, onSelect, title: title || "اختيار من الشجرة" };
+      document.getElementById("treePickerSearch").value = "";
       document.getElementById("treePickerModal").classList.add("active");
       renderTreePicker();
     }
@@ -5984,6 +6225,23 @@ function renderSearchResults(keyword) {
       const current = people[currentId];
       if (!current) return;
       document.getElementById("treePickerTitle").textContent = treePickerState.title;
+
+      const query = (document.getElementById("treePickerSearch").value || "").trim();
+      document.getElementById("treePickerPath").classList.toggle("hidden", !!query);
+      document.getElementById("treePickerNav").classList.toggle("hidden", !!query);
+      if (query) {
+        const { results, approximate } = searchPeople(query);
+        const shown = results.slice(0, 30);
+        document.getElementById("treePickerList").innerHTML = !shown.length
+          ? `<div class="top-note">لم نجد هذا الاسم. جرّب الاسم الأول وحده.</div>`
+          : `<div class="top-note">${approximate ? "لا يوجد تطابق كامل، وهذه أقرب الأسماء" : "عدد النتائج: " + results.length + (results.length > shown.length ? "، تظهر أول " + shown.length + ". أضف اسم الأب لتقليلها" : "")}</div>`
+            + shown.map(r => `
+        <div class="picker-row">
+          <div class="picker-found">${renderLineageHighlighted(r.id, r.matched)}</div>
+          <div class="picker-actions"><button class="btn-main" onclick="treePickerSelect('${r.id}')">اختيار</button></div>
+        </div>`).join("");
+        return;
+      }
       const lineage = getLineage(currentId).map(id => people[id]?.name || "").filter(Boolean).join(" ← ");
       document.getElementById("treePickerPath").innerHTML = `
         <strong>الموضع الحالي:</strong><br>${escapeHtml(current.name)}<br><br>
@@ -6511,11 +6769,11 @@ function ensureQuickRelationUI(){
   modal.innerHTML = `
     <div class="modal-box" style="max-width:520px;">
       <div class="modal-title">صلة القرابة</div>
-      <div class="modal-text" id="quickRelationFirstLabel">الاسم الأول غير محدد.</div>
-      <div id="quickRelationResult" style="line-height:2;"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;">
-        <button class="btn-soft" onclick="quickRelationChooseAnother()">اختيار اسم آخر</button>
-        <button class="btn-main" onclick="closeQuickRelationModal()">إغلاق</button>
+      <div id="quickRelationResult"></div>
+      <div class="rel-buttons">
+        <button class="btn-main" id="quickRelationShare" onclick="shareQuickRelation()">مشاركة النتيجة</button>
+        <button class="btn-soft" onclick="quickRelationChooseAnother()">مع شخص آخر</button>
+        <button class="btn-soft" onclick="closeQuickRelationModal()">إغلاق</button>
       </div>
     </div>`;
   document.body.appendChild(modal);
@@ -6533,53 +6791,80 @@ function quickRelationChooseAnother(){
   if(!quickRelationFirstId || !people[quickRelationFirstId]) return;
   const rel = document.getElementById('quickRelationModal');
   if(rel) rel.classList.remove('active');
-  openTreePicker('اختر الاسم الثاني من الشجرة', function(selectedId){
-    showQuickRelationResult(quickRelationFirstId, selectedId);
+  const firstId = quickRelationFirstId;
+  openTreePicker('اختر الاسم الثاني لمعرفة صلته بـ ' + givenName(people[firstId].name), function(selectedId){
+    showQuickRelationResult(firstId, selectedId);
   }, rootId);
+}
+
+let quickRelationShown = null; // الاسمان المعروضان الآن
+
+function relationNode(id, isEnd){
+  return `<button class="rel-node${isEnd ? " is-end" : ""}" onclick="openPersonFromRelation('${id}')">${escapeHtml(givenName(people[id].name))}</button>`;
+}
+
+async function openPersonFromRelation(id){
+  closeQuickRelationModal();
+  await whenHistorySettled(); // خانة النافذة في السجل تتحرر أولًا
+  showPersonPage(id);
+}
+
+// رسم الطريق بين الاسمين: الأصل المشترك في الأعلى، وتحته فرع كل واحد
+function renderRelationPath(result){
+  const branchA = result.pathA.slice(result.pathA.length - result.upA);
+  const branchB = result.pathB.slice(result.pathB.length - result.upB);
+  const column = ids => `<div class="rel-branch">${ids.map((id, i) => relationNode(id, i === ids.length - 1)).join("")}</div>`;
+  const columns = [branchA, branchB].filter(b => b.length);
+  return `
+    <div class="rel-path">
+      ${relationNode(result.common, !result.upA || !result.upB)}
+      <div class="rel-branches${columns.length === 2 ? " is-split" : ""}">${columns.map(column).join("")}</div>
+    </div>`;
 }
 
 function showQuickRelationResult(idA, idB){
   ensureQuickRelationUI();
-  const m = document.getElementById('quickRelationModal');
-  const first = document.getElementById('quickRelationFirstLabel');
   const box = document.getElementById('quickRelationResult');
-  if(first) first.innerHTML = `<strong>الاسم الأول:</strong> ${escapeHtml(getCompactName(idA))}<br><strong>الاسم الثاني:</strong> ${escapeHtml(getCompactName(idB))}`;
+  quickRelationShown = null;
   let result = null;
-  try{
-    if(typeof relationBetweenDeep === 'function'){
-      result = relationBetweenDeep(idA,idB);
-    } else if(typeof relationBetween === 'function'){
-      result = relationBetween(idA,idB);
-    }
-  }catch(e){
-    console.error(e);
-  }
-  if(!result){
+  try{ result = relationBetweenDeep(idA, idB); }catch(e){ console.error(e); }
+  if(!result || !result.common){
     box.innerHTML = `<div class="list-item">تعذر حساب صلة القرابة بين الاسمين.</div>`;
   } else {
-    const commonName = result.common && people[result.common] ? getCompactName(result.common) : 'غير معروف';
-    const pathA = buildSimpleLineageFromPerson(idA);
-    const pathB = buildSimpleLineageFromPerson(idB);
+    quickRelationShown = { idA, idB, sentence: relationSentence(idA, idB, result.label) };
     box.innerHTML = `
-      <div class="list-item" style="margin-top:10px; line-height:2;">
-        <strong>النتيجة:</strong> ${escapeHtml(getCompactName(idB))} ${escapeHtml(result.pronoun || 'هو')} ${escapeHtml(result.label || 'قريبك')} بالنسبة إلى ${escapeHtml(getCompactName(idA))}<br>
-        ${result.explanation ? `<strong>الشرح:</strong> ${escapeHtml(result.explanation)}<br>` : ''}
-        <strong>الأصل المشترك:</strong> ${escapeHtml(commonName)}<br>
-        ${result.summary ? `<strong>الملخص:</strong> ${escapeHtml(result.summary)}<br>` : ''}<br>
-        <strong>${escapeHtml(getCompactName(idA))}</strong><br>${escapeHtml(pathA)}<br><br>
-        <strong>${escapeHtml(getCompactName(idB))}</strong><br>${escapeHtml(pathB)}
-      </div>`;
+      <div class="rel-answer">${escapeHtml(quickRelationShown.sentence)}</div>
+      ${idA === idB ? "" : `
+      <div class="rel-names">
+        <div>${escapeHtml(buildSimpleLineageFromPerson(idA))}</div>
+        <div>${escapeHtml(buildSimpleLineageFromPerson(idB))}</div>
+      </div>
+      ${renderRelationPath(result)}`}`;
   }
-  if(m) m.classList.add('active');
+  document.getElementById('quickRelationShare').classList.toggle('hidden', !quickRelationShown || idA === idB);
+  document.getElementById('quickRelationModal').classList.add('active');
 }
 
-
+function shareQuickRelation(){
+  if(!quickRelationShown) return;
+  const { idA, idB } = quickRelationShown;
+  // في المشاركة نكتب الاسمين دائمًا، لأن "عمك" لا تعني شيئًا لمن يستلمها
+  const label = relationBetweenDeep(idA, idB).label;
+  const words = label.split(" ");
+  const last = words.pop();
+  const text = [buildSimpleLineageFromPerson(idB), "هو", ...words, RELATION_OF[last] || last, buildSimpleLineageFromPerson(idA)];
+  if(inferGender(idB) === "f") text[1] = "هي";
+  shareOrCopy(text.join(" "), personLink(idB));
+}
 
 function openQuickRelationFrom(id){
+  ensureQuickRelationUI();
   quickRelationFirstId = id;
-  const rel = document.getElementById('quickRelationModal');
-  if(rel) rel.classList.remove('active');
-  openTreePicker('اختر الاسم الثاني من الشجرة', function(selectedId){
+  const me = getMeId();
+  // الزائر الذي اختار اسمه يرى صلته مباشرة، وزر "مع شخص آخر" لبقية الأسماء
+  if(me && me !== id){ showQuickRelationResult(me, id); return; }
+  document.getElementById('quickRelationModal').classList.remove('active');
+  openTreePicker('اختر الاسم الثاني لمعرفة صلته بـ ' + givenName(people[id].name), function(selectedId){
     showQuickRelationResult(id, selectedId);
   }, rootId);
 }
@@ -7181,7 +7466,6 @@ function rejectPendingDelete(id){
       </div>` : ``}
     `;
     html = html.replace('<div class="admin-section" id="admin-requests">\n          <div class="subbox">', '<div class="admin-section" id="admin-requests">\n          ' + section + '\n          <div class="subbox">');
-    html = html.replace('عدد الطلبات: <strong>${requestsData.length}</strong><br>', `عدد الطلبات: <strong>${requestsData.length}</strong><br>\n                ${window.currentAdminRole === "master" ? `طلبات الحذف: <strong>${pending.length}</strong><br>` : ``}`);
     return html;
   };
 })();
@@ -7263,6 +7547,16 @@ function rejectPendingDelete(id){
   // Enter في حقل كلمة المرور = زر دخول
   document.getElementById("adminPasswordInput").addEventListener("keydown", function(e){
     if (e.key === "Enter") { e.preventDefault(); enterAdmin(); }
+  });
+
+  // Esc يغلق النافذة العليا
+  document.addEventListener("keydown", function(e){
+    if (e.key !== "Escape") return;
+    const open = [...document.querySelectorAll(".modal.active")];
+    if (!open.length) return;
+    const z = el => Number(getComputedStyle(el).zIndex) || 0;
+    const top = open.reduce((a, b) => (z(b) >= z(a) ? b : a));
+    if (MODAL_CLOSERS[top.id]) MODAL_CLOSERS[top.id]();
   });
 
   // أزرار البطاقات الصغيرة تعمل من لوحة المفاتيح أيضًا
