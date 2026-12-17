@@ -569,6 +569,19 @@
 
   .person-lineage{margin-top:6px;font-size:18px;font-weight:400;line-height:1.8;color:var(--text)}
   .person-relation{margin-top:4px;font-size:19px;font-weight:400;line-height:1.7;color:var(--gold)}
+  .person-also{margin-top:2px;font-family:var(--font-ui);font-size:14.5px;line-height:1.8;color:var(--text)}
+  .person-family{display:grid;gap:2px;margin-top:8px;font-family:var(--font-ui);font-size:15px;font-weight:400;line-height:1.9;color:var(--text)}
+  .person-family span:first-child{color:var(--muted)}
+  .person-family span:first-child::after{content:":";margin-inline-end:6px}
+  .person-family i{font-style:normal}
+  .family-link{display:inline;min-height:0;padding:2px 0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--main);font:inherit;font-weight:700;text-decoration:underline;text-decoration-color:var(--gold-bright);text-underline-offset:5px}
+  .couple{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+  .couple input{flex:0 0 22px;width:22px;height:22px;margin-top:4px}
+  .couple b{font-size:15.5px;line-height:1.7}
+  .couple small{display:block;font-size:13px;line-height:1.8;color:var(--muted)}
+  .kid-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:2px 10px;margin:8px 0}
+  .reason-chips button[aria-pressed="true"]{background:var(--main);color:#fff}
+  .save-bar{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;padding:10px 0;background:var(--card);border-top:1px solid var(--line)}
   .person-note{margin-top:4px;font-family:var(--font-ui);font-size:14px;font-weight:400;line-height:1.8;color:var(--muted)}
   .person-title .status-badge{font-family:var(--font-ui);font-weight:400;margin-top:8px}
   .person-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
@@ -1296,6 +1309,10 @@
         <label class="form-label" for="sgBirthYear">سنة الميلاد</label>
         <input class="field" id="sgBirthYear" inputmode="numeric" maxlength="4" placeholder="مثل: 1975" />
         <label class="check-line"><input type="checkbox" id="sgDeceased" /> متوفى</label>
+        <label class="form-label" for="sgSpouse" id="sgSpouseLabel">الزوجة</label>
+        <input class="field" id="sgSpouse" maxlength="160" autocomplete="off" />
+        <label class="form-label" for="sgOtherParent" id="sgOtherParentLabel">الأم</label>
+        <input class="field" id="sgOtherParent" maxlength="160" autocomplete="off" />
         <label class="form-label" for="sgNote">تعديل آخر أو توضيح</label>
         <textarea class="textarea" id="sgNote" maxlength="1500" style="min-height:84px;" placeholder="مثال: الاسم مكرر، أو اسم الأب خطأ والصحيح كذا"></textarea>
       </div>
@@ -1395,6 +1412,8 @@
         </div>
         <div class="top-note" id="peChildren" style="margin:10px 0 0;"></div>
       </div>
+
+      <div class="subbox" id="peFamily" style="margin-top:14px;"></div>
 
       <div class="subbox" id="peDeleteBox" style="margin-top:14px;">
         <h4>حذف الاسم</h4>
@@ -2666,7 +2685,7 @@ async function syncPeopleToSupabase() {
 
   return true;
 }
-    const PEOPLE_COLUMNS = "id,name,note,parent_id,sort_order,gender,deceased,birth_year,photo_path";
+    const PEOPLE_COLUMNS = "id,name,note,parent_id,sort_order,gender,deceased,birth_year,photo_path,marriage_id";
     const PEOPLE_CACHE_KEY = "mujaini_people_cache_v1";
 
     // تفاصيل الشخص الاختيارية: الجنس، الوفاة، سنة الميلاد، الصورة
@@ -2676,6 +2695,8 @@ async function syncPeopleToSupabase() {
       const birthYear = Number(row.birth_year);
       if (Number.isInteger(birthYear) && birthYear >= 1000 && birthYear <= 2200) node.birthYear = birthYear;
       if (typeof row.photo_path === "string" && /^[A-Za-z0-9_.\/-]{1,200}$/.test(row.photo_path)) node.photo = row.photo_path;
+      const marriageId = Number(row.marriage_id);
+      if (row.marriage_id && Number.isInteger(marriageId)) node.marriageId = marriageId;
       return node;
     }
 
@@ -2684,7 +2705,8 @@ async function syncPeopleToSupabase() {
         gender: node.gender || null,
         deceased: !!node.deceased,
         birth_year: node.birthYear || null,
-        photo_path: node.photo || null
+        photo_path: node.photo || null,
+        marriage_id: node.marriageId || null
       };
     }
 
@@ -2751,6 +2773,12 @@ async function syncPeopleToSupabase() {
     }
 
     async function tryInitPeopleFromSupabase() {
+      const [loaded] = await Promise.all([loadPeopleTable(), loadMarriages()]);
+      familyGraphCache = null;
+      return loaded;
+    }
+
+    async function loadPeopleTable() {
       try {
         const { data, error } = await supabaseClient
           .from("people")
@@ -3332,7 +3360,7 @@ async function syncPeopleToSupabase() {
     }
 
     function peopleSignature() {
-      try { return JSON.stringify(people); } catch (e) { return ""; }
+      try { return JSON.stringify([people, marriages]); } catch (e) { return ""; }
     }
 
     function prepareLoadedPeople() {
@@ -3384,6 +3412,7 @@ async function syncPeopleToSupabase() {
     async function initApp() {
       // 1) عرض فوري من آخر نسخة محفوظة في الجهاز (أو من بيانات الملف) حتى لا تبقى الصفحة فارغة بانتظار الخادم
       loadPeopleCache();
+      loadMarriagesCache();
       prepareLoadedPeople();
       const beforeSignature = peopleSignature();
       const targetId = getUrlTargetId();
@@ -4088,8 +4117,8 @@ function buildSimpleLineageFromPerson(id) {
       const person = people[id];
       const generation = getGeneration(id);
       const parentId = getParentId(id);
-      const siblings = getSiblings(id).map(pid => people[pid].name);
-      const children = (people[id].children || []).map(pid => people[pid].name);
+      const siblings = getSiblings(id).map(pid => withMercy(pid));
+      const children = (people[id].children || []).map(pid => withMercy(pid));
       const grandchildren = getGrandchildren(id).map(pid => people[pid].name);
       const gender = inferGender(id);
       const lineageText = buildSimpleLineageFromPerson(id);
@@ -4099,7 +4128,8 @@ function buildSimpleLineageFromPerson(id) {
         lines.push(`${person.name}`);
         lines.push(`مرحبًا بكم في صفحة ${person.name}، أحد أبناء هذا الفرع المبارك، ومن الأسماء المرتبطة بإعداد هذا العمل والعناية بتفاصيله.`);
         lines.push(`ويمتد نسبه في الشجرة إلى محمد بن حميد المجيني، ويقع ضمن الجيل ${generation} من هذا التسلسل المبارك.`);
-        if (parentId) lines.push(`${inferGender(parentId) === "f" ? "والدته هي" : "والده هو"}: ${people[parentId].name}.`);
+        if (parentId) lines.push(`${inferGender(parentId) === "f" ? "والدته هي" : "والده هو"}: ${withMercy(parentId)}.`);
+        lines.push(...familyTextLines(id, "ه"));
         if (siblings.length) lines.push(`وإخوته المسجلون في الشجرة هم: ${siblings.join("، ")}.`);
         if (children.length) lines.push(`وأبناؤه المسجلون في الشجرة هم: ${children.join("، ")}، ما شاء الله.`);
         if (grandchildren.length) lines.push(`وعدد أحفاده المسجلين في الشجرة ${grandchildren.length}، ما شاء الله، ربي يحفظهم ويجعلهم قرة عين له.`);
@@ -4109,16 +4139,54 @@ function buildSimpleLineageFromPerson(id) {
         return lines.join("\n\n");
       }
 
+      if (person.deceased) return buildDeceasedText(id);
+
       const pronoun = gender === "f" ? "أنتِ" : "أنتَ";
       const lines = [];
       lines.push(`${pronoun} ${lineageText}.`);
       lines.push(`ويمتد نسبك في الشجرة إلى محمد بن حميد المجيني، ${gender === "f" ? "وتقعين" : "وتقع"} ضمن الجيل ${generation} من هذا التسلسل المبارك.`);
-      if (parentId) lines.push(`${inferGender(parentId) === "f" ? "والدتك هي" : "والدك هو"}: ${people[parentId].name}.`);
+      if (parentId) lines.push(`${inferGender(parentId) === "f" ? "والدتك هي" : "والدك هو"}: ${withMercy(parentId)}.`);
+      lines.push(...familyTextLines(id, "ك"));
       if (siblings.length) lines.push(`وإخوتك المسجلون في الشجرة هم: ${siblings.join("، ")}.`);
       if (children.length) lines.push(`وأبناؤك المسجلون هم: ${children.join("، ")}، ما شاء الله.`);
       else lines.push(`ولا يظهر في الشجرة الحالية أبناء مسجلون لك.`);
       if (grandchildren.length) lines.push(`وعدد أحفادك المسجلين في الشجرة ${grandchildren.length}، ما شاء الله، ربي يحفظهم ويجعلهم قرة عين لك.`);
       lines.push(`اللهم احفظ أحياءنا، وارحم أمواتنا، وبارك لنا في الذرية والأهل، واجعل هذا العمل شاهدًا لنا لا علينا، وسببًا في صلة الرحم والمودة والدعاء الطيب.`);
+      return lines.join("\n\n");
+    }
+
+    // "والدتك هي: ..." و"زوجتك هي: ..." بضمير المخاطب (ك) أو الغائب (ه / ها)
+    function familyTextLines(id, suffix) {
+      const lines = [];
+      const name = entry => entry.id ? withMercy(entry.id, entry.name) : entry.name;
+      const other = otherParentOf(id);
+      if (other) lines.push(`${inferGender(getParentId(id)) === "f" ? `ووالد${suffix} هو` : `ووالدت${suffix} هي`}: ${name(other)}.`);
+      const spouses = spousesOf(id);
+      if (spouses.length) {
+        const female = inferGender(id) === "f";
+        const label = female ? `وزوج${suffix} هو` : spouses.length > 1 ? `وزوجات${suffix} هن` : `وزوجت${suffix} هي`;
+        lines.push(`${label}: ${spouses.map(name).join("، ")}.`);
+      }
+      return lines;
+    }
+
+    // نبذة المتوفى بصيغة الغائب مع الدعاء
+    function buildDeceasedText(id) {
+      const female = inferGender(id) === "f";
+      const of = female ? "ها" : "ه";
+      const parentId = getParentId(id);
+      const names = list => list.map(pid => withMercy(pid)).join("، ");
+      const children = (people[id].children || []).filter(pid => people[pid]);
+      const grandchildren = getGrandchildren(id);
+      const lines = [`${buildSimpleLineageFromPerson(id)}، ${mercyPhrase(id)}.`];
+      lines.push(`من الجيل ${getGeneration(id)} في شجرة عائلة محمد بن حميد المجيني.`);
+      if (parentId) lines.push(`${inferGender(parentId) === "f" ? `والدت${of} هي` : `والد${of} هو`}: ${withMercy(parentId)}.`);
+      lines.push(...familyTextLines(id, of));
+      const siblings = getSiblings(id);
+      if (siblings.length) lines.push(`وإخوت${of} المسجلون في الشجرة هم: ${names(siblings)}.`);
+      if (children.length) lines.push(`وأبناؤ${of} المسجلون هم: ${names(children)}.`);
+      if (grandchildren.length) lines.push(`وعدد أحفاد${of} المسجلين في الشجرة ${grandchildren.length}.`);
+      lines.push(`اللهم اغفر ل${of} وارحم${of}، واجعل قبر${of} روضة من رياض الجنة، وبارك في ذريت${of}.`);
       return lines.join("\n\n");
     }
 
@@ -5033,6 +5101,16 @@ function buildSimpleLineageFromPerson(id) {
       document.getElementById("sgBirthYear").value = node.birthYear || "";
       document.getElementById("sgDeceased").checked = !!node.deceased;
       document.getElementById("sgNote").value = "";
+      const female = inferGender(id) === "f", parentId = getParentId(id);
+      const spouses = spousesOf(id).map(s => s.name), other = otherParentOf(id);
+      document.getElementById("sgSpouseLabel").textContent = (female ? "الزوج" : "الزوجة") + (spouses.length ? " (المسجل: " + spouses.join("، ") + ")" : "");
+      document.getElementById("sgSpouse").value = "";
+      document.getElementById("sgSpouse").placeholder = spouses.length ? "اكتب اسمًا آخر للإضافة" : "الاسم كاملًا";
+      const parentLabel = document.getElementById("sgOtherParentLabel"), parentInput = document.getElementById("sgOtherParent");
+      parentLabel.textContent = parentId && inferGender(parentId) === "f" ? "الأب" : "الأم";
+      parentInput.value = other ? other.name : "";
+      parentInput.placeholder = "الاسم كاملًا";
+      [parentLabel, parentInput].forEach(el => el.classList.toggle("hidden", !parentId));
       document.getElementById("suggestEditModal").classList.add("active");
     }
 
@@ -5075,6 +5153,11 @@ function buildSimpleLineageFromPerson(id) {
       if (gender !== (node.gender || null)) changes.gender = gender;
       if (birthYear !== (node.birthYear || null)) changes.birthYear = birthYear;
       if (deceased !== !!node.deceased) changes.deceased = deceased;
+      const spouse = cleanPersonText(document.getElementById("sgSpouse").value);
+      const otherParent = cleanPersonText(document.getElementById("sgOtherParent").value);
+      const knownParent = otherParentOf(id);
+      if (spouse) changes.spouse = spouse;
+      if (otherParent && normalizeArabic(otherParent) !== normalizeArabic(knownParent ? knownParent.name : "")) changes.otherParent = otherParent;
       if (!Object.keys(changes).length && !note) { alert("اكتب التعديل أولًا. لم يتغير شيء بعد."); return; }
       try {
         await saveRequestToSupabase({
@@ -5108,6 +5191,7 @@ function buildSimpleLineageFromPerson(id) {
       document.getElementById("peChildren").textContent = kids.length
         ? "الأبناء المسجلون (" + kids.length + "): " + kids.map(cid => people[cid].name).join("، ")
         : "لا يوجد أبناء مسجلون.";
+      renderEditorFamily();
       const isRoot = id === rootId;
       document.getElementById("peDeleteBox").style.display = isRoot ? "none" : "";
       document.getElementById("peDeleteNote").textContent = window.currentAdminRole === "master"
@@ -5334,6 +5418,8 @@ function buildSimpleLineageFromPerson(id) {
             <button onclick="switchAdminTab('visitors')">المسجلون</button>
             <button onclick="switchAdminTab('news')">الأخبار</button>
             <button onclick="switchAdminTab('add')">إضافة وتعديل</button>
+            <button onclick="switchAdminTab('deceased')">المتوفون</button>
+            <button onclick="switchAdminTab('marriages')">الأزواج</button>
             <button onclick="switchAdminTab('info')">معلومات شاركنا بمعلومة</button>
             <button onclick="switchAdminTab('duplicates')">الكشف والتضارب</button>
             <button onclick="switchAdminTab('stats')">الإحصائيات</button>
@@ -5455,6 +5541,7 @@ function buildSimpleLineageFromPerson(id) {
       if (from.gender === "m" || from.gender === "f" || from.gender === null) changes.gender = from.gender;
       if (Number.isInteger(from.birthYear) || from.birthYear === null) changes.birthYear = from.birthYear;
       if (typeof from.deceased === "boolean") changes.deceased = from.deceased;
+      ["spouse", "otherParent"].forEach(k => { if (typeof from[k] === "string" && cleanPersonText(from[k])) changes[k] = cleanPersonText(from[k]).slice(0, 160); });
       return { changes, note: typeof raw.note === "string" ? raw.note : "" };
     }
 
@@ -5469,6 +5556,12 @@ function buildSimpleLineageFromPerson(id) {
       if ("gender" in changes) rows.push(row("النوع", gender(node.gender), gender(changes.gender)));
       if ("birthYear" in changes) rows.push(row("سنة الميلاد", node.birthYear || "فارغ", changes.birthYear || "فارغ"));
       if ("deceased" in changes) rows.push(row("الحالة", node.deceased ? "متوفى" : "حي", changes.deceased ? "متوفى" : "حي"));
+      const known = list => list.length ? list.join("، ") : "فارغ";
+      if (changes.spouse) rows.push(row(inferGender(r.parent_id) === "f" ? "الزوج" : "الزوجة", known(spousesOf(r.parent_id).map(s => s.name)), changes.spouse));
+      if (changes.otherParent) {
+        const other = otherParentOf(r.parent_id);
+        rows.push(row(inferGender(getParentId(r.parent_id)) === "f" ? "الأب" : "الأم", known(other ? [other.name] : []), changes.otherParent));
+      }
       return `<div class="small">${escapeHtml(buildSimpleLineageFromPerson(r.parent_id))}</div>
         ${rows.length ? `<div class="diff">${rows.join("")}</div>` : ""}
         ${note ? `<div style="margin-top:8px;line-height:1.9;white-space:pre-line;">${escapeHtml(note)}</div>` : ""}`;
@@ -5672,6 +5765,8 @@ function buildSimpleLineageFromPerson(id) {
           <div class="subbox"><h3>المسجلون</h3>${renderVisitorsSection(extra.visitors)}</div>
         </div>
 
+        <div class="admin-section" id="admin-deceased"><div class="subbox" id="deceasedBox">${renderDeceasedBox()}</div></div>
+        <div class="admin-section" id="admin-marriages"><div class="subbox" id="marriagesBox">${renderMarriagesBox()}</div></div>
         <div class="admin-section" id="admin-news">
           <div class="subbox"><h3>أخبار العائلة</h3>${renderNewsSection(extra.news)}</div>
         </div>
@@ -6137,6 +6232,8 @@ function buildSimpleLineageFromPerson(id) {
         before,
         after
       });
+      familyGraphCache = null;
+      await copyDetailsToTwins(personId, before, after);
       return true;
     }
 
@@ -6252,12 +6349,18 @@ async function markSupabaseRequestDone(id) {
     const personId = data.parent_id;
     const node = people[personId];
     if (!node) { alert("الاسم لم يعد موجودًا في الشجرة. ارفض الطلب."); return; }
-    const { changes } = parseEditRequest(data);
+    const { changes: { spouse, otherParent, ...changes } } = parseEditRequest(data);
     const now = { name: node.name, gender: node.gender || null, birthYear: node.birthYear || null, deceased: !!node.deceased };
     const next = { ...now, ...changes };
     // قد تكون الإدارة عدّلت الاسم بيدها قبل الاعتماد: لا نحفظ مرتين
     if (JSON.stringify(now) !== JSON.stringify(next)
         && !(await savePersonDetailsCore(personId, { ...next, birthYear: next.birthYear || "" }))) return;
+    if (spouse && !(await ensureMarriage(personId, { name: spouse }))) return;
+    if (otherParent && getParentId(personId)) {
+      const marriageId = await ensureMarriage(getParentId(personId), { name: otherParent });
+      if (!marriageId) return;
+      if (!(await setChildrenMarriage([personId], marriageId))) { alert("تعذر ربط الاسم بوالدته أو والده. حاول مرة ثانية."); return; }
+    }
     if (!(await resolveItem("requests", id, "approved"))) {
       alert("تم التعديل، لكن تعذر إغلاق الطلب. اعتمده مرة ثانية.");
       return;
@@ -6865,7 +6968,7 @@ async function submitNews() {
 // "عمتك"، "حفيد خالك"... أو نص فارغ إذا لم يختر الزائر اسمه
 function relationToMe(id) {
   const me = getMeId();
-  if (!me || me === id || !people[id]) return "";
+  if (!me || !people[id] || samePerson(me, id)) return "";
   return relationBetweenDeep(me, id).label;
 }
 
@@ -6874,8 +6977,15 @@ const RELATION_OF = {
   "أبوك": "والد", "أبيك": "والد", "أمك": "والدة", "جدك": "جد", "جدتك": "جدة",
   "ابنك": "ابن", "بنتك": "بنت", "حفيدك": "حفيد", "حفيدتك": "حفيدة",
   "أخوك": "أخو", "أخيك": "أخي", "أختك": "أخت",
-  "عمك": "عم", "عمتك": "عمة", "خالك": "خال", "خالتك": "خالة"
+  "عمك": "عم", "عمتك": "عمة", "خالك": "خال", "خالتك": "خالة", "زوجك": "زوج", "زوجتك": "زوجة"
 };
+
+// "أخو زوجتك" بالنسبة إلى علي ← "أخو زوجة علي"
+function relationThird(idA, label) {
+  const words = label.split(" ");
+  const last = words.pop();
+  return [...words, RELATION_OF[last] || last, givenName(people[idA].name)].join(" ");
+}
 
 function relationSentence(idA, idB, label) {
   const nameA = givenName(people[idA].name);
@@ -6951,12 +7061,15 @@ function renderMePanel(id) {
 function renderPersonHeadDetails(id) {
   const person = people[id];
   const me = getMeId();
-  const relation = relationToMe(id);
+  const mine = !!me && samePerson(me, id);
+  const relations = me && !mine ? allRelations(me, id) : null;
   const status = appState.settings.showStatuses ? getStatus(id) : "";
   return `
     ${id !== rootId ? `<div class="person-lineage">${renderLineageHighlighted(id)}</div>` : ""}
-    ${relation ? `<div class="person-relation">${inferGender(id) === "f" ? "هي" : "هو"} <b>${escapeHtml(relation)}</b></div>` : ""}
-    ${me === id ? `<div class="person-relation">هذه صفحتك</div>` : ""}
+    ${renderFamilyLines(id)}
+    ${relations ? `<div class="person-relation">${inferGender(id) === "f" ? "هي" : "هو"} <b>${escapeHtml(relations.main.label)}</b></div>` : ""}
+    ${relations && relations.also.length ? `<div class="person-also">وأيضًا ${escapeHtml(relations.also.join("، و"))}</div>` : ""}
+    ${mine ? `<div class="person-relation">هذه صفحتك</div>` : ""}
     ${person.note ? `<div class="person-note">${escapeHtml(person.note)}</div>` : ""}
     ${status ? `<div class="status-badge">${escapeHtml(status)}</div>` : ""}
     <div class="person-actions">
@@ -6965,7 +7078,7 @@ function renderPersonHeadDetails(id) {
       <button class="btn-soft" onclick="showTreeDiagram('${id}')">عرض في الشجرة</button>
       <button class="btn-soft" onclick="openLineageCard('${id}')">بطاقة النسب</button>
       <button class="btn-soft" onclick="sharePerson('${id}')">مشاركة</button>
-      ${me === id ? `<button class="btn-soft" onclick="forgetMe()">هذا ليس أنا</button>`
+      ${mine ? `<button class="btn-soft" onclick="forgetMe()">هذا ليس أنا</button>`
         : me ? "" : `<button class="btn-main" onclick="openWelcome('${id}')">هذا أنا</button>`}
     </div>`;
 }
@@ -7201,6 +7314,7 @@ function renderSearchResults(keyword) {
         appState,
         approvedInfo: getApprovedPersonInfoStore(),
         people,
+        marriages: marriages.map(marriageRow),
         exportedAt: new Date().toISOString()
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
@@ -7328,9 +7442,8 @@ function renderSearchResults(keyword) {
 
     
 // صلة القرابة من مسار كل شخص إلى الأصل المشترك، مع مراعاة الذكر والأنثى في كل اسم على المسار
-function relationBetweenDeep(idA, idB) {
-      const pathA = getLineage(idA) || [];
-      const pathB = getLineage(idB) || [];
+// الصلة حسب طريقين محددين من الجد الأول إلى كل واحد
+function relationFromPaths(idA, idB, pathA, pathB) {
       const isFemale = id => inferGender(id) === "f";
       const word = (id, male, female) => (isFemale(id) ? female : male);
 
@@ -7472,6 +7585,8 @@ function relationBetweenDeep(idA, idB) {
         targetInsertIndex,
         copiedIds: copiedNewIds
       });
+      // النسخ بين زوجين يعني زواجًا: نسجله حتى تُحسب القرابة من الجهتين
+      if (inferGender(a) !== inferGender(b) && !spousesOf(a).some(s => s.id && samePerson(s.id, b))) await ensureMarriage(a, { id: b, name: "" });
       alert(`تم نسخ الأبناء (${copied}) بدون حذف الأصل.`);
       await refreshAdminAfterAction('add');
     }
@@ -7547,7 +7662,7 @@ ${bodyHtml}
         if (!raw || typeof raw !== "object" || !isSafeId(id) || seen.has(id)) return;
         seen.add(id);
         const node = readPersonDetails({ name: cleanPersonText(raw.name), note: cleanPersonText(raw.note) }, {
-          gender: raw.gender, deceased: raw.deceased === true, birth_year: raw.birthYear, photo_path: raw.photo
+          gender: raw.gender, deceased: raw.deceased === true, birth_year: raw.birthYear, photo_path: raw.photo, marriage_id: raw.marriageId
         });
         const row = { id, name: node.name, note: node.note, parent_id: parentId, sort_order: order, ...personDetailColumns(node) };
         const current = people[id];
@@ -7587,6 +7702,10 @@ ${bodyHtml}
           return alert("تعذر إرجاع الأسماء في قاعدة البيانات، ولم يتغير شيء. سجّل الدخول من جديد ثم حاول.");
         }
       }
+      const backupMarriages = (Array.isArray(payload.marriages) ? payload.marriages : []).filter(row => row && people[row.person_id] && !marriages.some(m => m.id === Number(row.id)));
+      if (backupMarriages.length && !(await insertMarriages(backupMarriages.map(row => ({
+        id: Number(row.id), person_id: row.person_id, spouse_id: row.spouse_id || null, spouse_name: cleanPersonText(row.spouse_name), hidden: row.hidden === true
+      }))))) alert("رجعت الأسماء، لكن تعذر إرجاع بيانات الأزواج.");
       delete incoming.adminPassword;
       appState = {
         ...defaultState(),
@@ -7800,6 +7919,722 @@ ${bodyHtml}
     </div>
   </div>
 
+
+<script id="family-relations">
+// ================= الزواج والأم والأشخاص المكررون =================
+// الشجرة تكتب الأبناء تحت الأب ومرة ثانية تحت الأم إذا كان الاثنان من العائلة.
+// بعد تسجيل الزواج نعرف أن الاسمين لشخص واحد، فنحسب القرابة من الجهتين.
+const MARRIAGES_CACHE_KEY = "mujaini_marriages_cache_v1";
+let marriages = []; // {id, personId, spouseId, spouseName, hidden}
+let familyGraphCache = null;
+
+function adoptMarriages(rows) {
+  marriages = (Array.isArray(rows) ? rows : []).filter(row => row && Number.isInteger(Number(row.id)) && isSafeId(row.person_id)).map(row => ({
+    id: Number(row.id),
+    personId: row.person_id,
+    spouseId: row.spouse_id && isSafeId(row.spouse_id) ? row.spouse_id : null,
+    spouseName: cleanPersonText(row.spouse_name),
+    hidden: row.hidden === true
+  }));
+  familyGraphCache = null;
+}
+
+function marriageRow(m) {
+  return { id: m.id, person_id: m.personId, spouse_id: m.spouseId, spouse_name: m.spouseName, hidden: !!m.hidden };
+}
+
+function loadMarriagesCache() {
+  try { adoptMarriages(JSON.parse(localStorage.getItem(MARRIAGES_CACHE_KEY) || "[]")); } catch (e) {}
+}
+
+function saveMarriagesCache() {
+  try { localStorage.setItem(MARRIAGES_CACHE_KEY, JSON.stringify(marriages.filter(m => !m.hidden).map(marriageRow))); } catch (e) {}
+}
+
+async function loadMarriages() {
+  try {
+    const { data, error } = await supabaseClient.from("marriages")
+      .select("id,person_id,spouse_id,spouse_name" + (isAdminSession() ? ",hidden" : "")).order("id", { ascending: true });
+    if (error) throw error;
+    adoptMarriages(data);
+    saveMarriagesCache();
+  } catch (e) { console.warn("Marriages were not loaded.", e); }
+}
+
+function familyGraph() {
+  if (familyGraphCache) return familyGraphCache;
+  familyGraphCache = buildFamilyGraph(marriages);
+  // البيانات تتغير بالتعديل والتحديث، فلا نحتفظ بالنتيجة بعد انتهاء الرسم
+  setTimeout(() => { familyGraphCache = null; }, 0);
+  return familyGraphCache;
+}
+
+function buildFamilyGraph(list) {
+  const parentOf = {}, order = {}, group = {}, members = {};
+  let count = 0;
+  const stack = people[rootId] ? [rootId] : [];
+  while (stack.length) {
+    const id = stack.pop();
+    if (id in order) continue;
+    order[id] = count++;
+    group[id] = id;
+    members[id] = [id];
+    (people[id].children || []).slice().reverse().forEach(cid => { if (people[cid] && !(cid in order)) { parentOf[cid] = id; stack.push(cid); } });
+  }
+  const couples = list.filter(m => m.spouseId && m.personId in order && m.spouseId in order);
+  const keys = {};
+  const keyOf = id => keys[id] || (keys[id] = normalizeArabic(givenName(people[id].name)));
+  const kidsOf = g => {
+    const out = [];
+    members[g].forEach(id => (people[id].children || []).forEach(cid => { if (cid in group && !out.includes(group[cid])) out.push(group[cid]); }));
+    return out;
+  };
+  const parentGroups = g => [...new Set(members[g].map(id => parentOf[id]).filter(Boolean).map(id => group[id]))];
+  let changed = false;
+  const join = (a, b) => {
+    if (a === b) return;
+    // أخوان تحت نفس الشخص لا يُدمجان أبدًا
+    const parentsA = new Set(members[a].map(id => parentOf[id]).filter(Boolean));
+    if (members[b].some(id => parentsA.has(parentOf[id]))) return;
+    const [keep, drop] = order[members[a][0]] <= order[members[b][0]] ? [a, b] : [b, a];
+    members[keep] = members[keep].concat(members[drop]).sort((x, y) => order[x] - order[y]);
+    members[drop].forEach(id => { group[id] = keep; });
+    delete members[drop];
+    changed = true;
+  };
+
+  if (couples.length) {
+    for (let round = 0; round < 12; round++) {
+      changed = false;
+      // نسخ الشخص نفسه: أبناؤه هم أنفسهم بالترتيب
+      Object.keys(members).forEach(g => {
+        if (!members[g] || members[g].length < 2) return;
+        const first = {};
+        members[g].slice().forEach(id => {
+          const seen = {};
+          (people[id].children || []).forEach(cid => {
+            if (!(cid in group)) return;
+            const key = keyOf(cid) + "#" + (seen[keyOf(cid)] = (seen[keyOf(cid)] || 0) + 1);
+            if (first[key]) join(group[first[key]], group[cid]); else first[key] = cid;
+          });
+        });
+      });
+      // زوجان: كل ابن تحت الأب يقابله ابن بنفس الاسم تحت الأم
+      couples.forEach(m => {
+        const a = group[m.personId], b = group[m.spouseId];
+        if (a === b) return;
+        const free = (g, own, other) => parentGroups(g).every(p => p === own || p === other)
+          && members[g].every(id => !people[id].marriageId || people[id].marriageId === m.id || !list.some(x => x.id === people[id].marriageId));
+        kidsOf(b).forEach(kidB => {
+          const kidsA = kidsOf(a);
+          if (kidsA.includes(kidB) || !free(kidB, b, a)) return;
+          const match = kidsA.find(kidA => keyOf(kidA) === keyOf(kidB) && !kidsOf(b).includes(kidA) && free(kidA, a, b));
+          if (match) join(match, kidB);
+        });
+      });
+      if (!changed) break;
+    }
+  }
+
+  const spouses = {};
+  const addSpouse = (g, entry) => { (spouses[g] = spouses[g] || []).push(entry); };
+  list.forEach(m => {
+    if (!(m.personId in order)) return;
+    const g = group[m.personId], s = m.spouseId && m.spouseId in order ? group[m.spouseId] : null;
+    if (m.spouseId && !s && !m.spouseName) return;
+    if (s === g) return;
+    if (!s || !(spouses[g] || []).some(x => x.group === s)) addSpouse(g, { group: s, id: s ? m.spouseId : null, name: m.spouseName, marriage: m });
+    if (s && !(spouses[s] || []).some(x => x.group === g)) addSpouse(s, { group: g, id: m.personId, name: "", marriage: m });
+  });
+
+  // أصول الشخص: من كُتب تحته، ومعه الطرف الثاني إذا كان من الشجرة
+  const parents = {};
+  Object.keys(members).forEach(g => {
+    const set = new Set(parentGroups(g));
+    members[g].forEach(id => {
+      const m = people[id].marriageId && list.find(x => x.id === people[id].marriageId);
+      if (!m || !m.spouseId || !(m.spouseId in order) || !(m.personId in order)) return;
+      const pair = [group[m.personId], group[m.spouseId]];
+      if (pair.some(p => set.has(p))) pair.forEach(p => { if (p !== g) set.add(p); });
+    });
+    parents[g] = [...set];
+  });
+
+  const memo = {};
+  const paths = (g, guard = new Set()) => {
+    if (g === rootId) return [[rootId]];
+    if (memo[g]) return memo[g];
+    const out = [];
+    guard.add(g);
+    parents[g].forEach(p => {
+      if (guard.has(p)) return;
+      paths(p, guard).forEach(path => { if (out.length < 32 && !path.includes(g)) out.push([...path, g]); });
+    });
+    guard.delete(g);
+    if (!guard.size) memo[g] = out;
+    return out;
+  };
+  return { group, members, parentOf, parents, paths, plain: !couples.length, spousesOf: g => spouses[g] || [] };
+}
+
+function samePerson(a, b) {
+  if (a === b) return true;
+  const { group } = familyGraph();
+  return !!group[a] && group[a] === group[b];
+}
+
+// كل نسخ الشخص في الشجرة (هو وحده إذا لم يتكرر)
+function copiesOf(id) {
+  const graph = familyGraph();
+  return graph.members[graph.group[id]] || [id];
+}
+
+function personShort(id, count = 3) {
+  const path = getLineage(id).slice().reverse().slice(0, count);
+  return path.slice(1).reduce((text, pid, i) => text + (inferGender(path[i]) === "f" ? " بنت " : " بن ") + givenName(people[pid].name), givenName(people[path[0]].name));
+}
+
+function withMercy(id, name = people[id].name) {
+  return people[id].deceased ? name + " " + mercyPhrase(id) : name;
+}
+
+// الأزواج: {id أو null, name}
+function spousesOf(id) {
+  const graph = familyGraph();
+  return graph.spousesOf(graph.group[id]).map(s => ({ id: s.id, name: s.id ? personShort(s.id) : s.name, marriage: s.marriage }));
+}
+
+// الطرف الثاني من الوالدين: الأم إذا كان مكتوبًا تحت أبيه، والأب إذا كان مكتوبًا تحت أمه
+function otherParentOf(id) {
+  const graph = familyGraph();
+  const own = graph.parentOf[id];
+  if (!own) return null;
+  const ownGroup = graph.group[own];
+  for (const copy of copiesOf(id)) {
+    const m = people[copy].marriageId && marriages.find(x => x.id === people[copy].marriageId);
+    if (!m) continue;
+    const a = graph.group[m.personId], b = m.spouseId ? graph.group[m.spouseId] : null;
+    if (a === ownGroup) return b ? { id: m.spouseId, name: personShort(m.spouseId), marriage: m } : m.spouseName ? { id: null, name: m.spouseName, marriage: m } : null;
+    if (b && b === ownGroup) return { id: m.personId, name: personShort(m.personId), marriage: m };
+  }
+  const other = graph.parents[graph.group[id]].find(g => g !== ownGroup);
+  return other ? { id: other, name: personShort(other), marriage: null } : null;
+}
+
+// ---- القرابة من الجهتين: الأقرب أولًا، ثم أي صلة مستقلة أخرى ----
+function relationBetweenDeep(idA, idB) {
+  const graph = familyGraph();
+  const direct = () => relationFromPaths(idA, idB, getLineage(idA) || [], getLineage(idB) || []);
+  if (graph.plain || !graph.group[idA] || !graph.group[idB]) return Object.assign(direct(), { also: [] });
+  const groupA = graph.group[idA], groupB = graph.group[idB];
+  if (groupA === groupB) { const path = getLineage(idA) || []; return Object.assign(relationFromPaths(idA, idA, path, path), { also: [] }); }
+
+  const married = (a, b) => graph.spousesOf(a).some(s => s.group === b);
+  const found = [];
+  graph.paths(groupA).forEach(a => graph.paths(groupB).forEach(b => {
+    let i = 0;
+    while (i < a.length && i < b.length && a[i] === b[i]) i++;
+    if (!i) return;
+    const sideA = a.slice(i, -1), sideB = b.slice(i, -1);
+    // إذا التقى الطريقان عند زوجين أو عند نفس الشخص فالصلة الأقرب محسوبة من هناك
+    if (sideA.some(x => sideB.some(y => x === y || married(x, y)))) return;
+    found.push({ a, b, up: a.length - i, down: b.length - i });
+  }));
+  if (!found.length) return Object.assign(direct(), { also: [] });
+  found.sort((x, y) => (x.up + x.down) - (y.up + y.down));
+  // في الطريق نسخة واحدة من كل شخص: نضع الاسمين المختارين نفسيهما مكان نسختيهما
+  const exact = path => path.map(g => g === groupA ? idA : g === groupB ? idB : g);
+  const result = pair => relationFromPaths(idA, idB, exact(pair.a), exact(pair.b));
+  const main = result(found[0]);
+  const also = [];
+  const close = main.upA === 0 || main.upB === 0 || (main.upA === 1 && main.upB === 1);
+  if (!close) {
+    // صلة ثانية قريبة من الأولى فقط، فالبعيدة موجودة بين أغلب أهل الشجرة ولا تفيد
+    const limit = found[0].up + found[0].down + 1;
+    found.slice(1).filter(pair => pair.up + pair.down <= limit).forEach(pair => {
+      const label = result(pair).label;
+      if (label !== main.label && !also.includes(label) && label.split(" ").length <= 4) also.push(label);
+    });
+  }
+  if (married(groupA, groupB)) {
+    also.unshift(main.label);
+    main.label = inferGender(idB) === "f" ? "زوجتك" : "زوجك";
+    main.explanation = `${getCompactName(idB)} ${main.pronoun} ${main.label} بالنسبة إلى ${getCompactName(idA)}.`;
+    main.spouse = true;
+  }
+  return Object.assign(main, { also: also.slice(0, main.spouse ? 2 : 1) });
+}
+
+// صلة النسب: "زوجة أخيك"، "أبو زوجتك"
+function inLawLabels(idA, idB, blood) {
+  const graph = familyGraph();
+  const groupA = graph.group[idA], groupB = graph.group[idB];
+  if (graph.plain || !groupA || !groupB || groupA === groupB || blood.spouse) return [];
+  if (blood.upA === 0 || blood.upB === 0 || (blood.upA === 1 && blood.upB === 1)) return [];
+  const near = r => r && !r.spouse && r.upA + r.upB > 0 && r.upA + r.upB <= 3;
+  const out = [];
+  const add = text => { if (!out.includes(text)) out.push(text); };
+  graph.spousesOf(groupB).forEach(s => {
+    if (!s.group || s.group === groupA) return;
+    const r = relationBetweenDeep(idA, s.id);
+    if (near(r)) add((inferGender(idB) === "f" ? "زوجة " : "زوج ") + r.label.replace(/^أبوك$/, "أبيك").replace(/^أخوك$/, "أخيك"));
+  });
+  graph.spousesOf(groupA).forEach(s => {
+    if (!s.group || s.group === groupB) return;
+    const r = relationBetweenDeep(s.id, idB);
+    if (!near(r)) return;
+    const base = r.label.replace(/ك$/, "").replace(/(^|\s)(جد|عم|خال|حفيد)ت$/, "$1$2ة");
+    add(base + " " + (inferGender(s.id) === "f" ? "زوجتك" : "زوجك"));
+  });
+  return out;
+}
+
+// كل الصلات بين شخصين: الأقرب، ثم الباقي
+function allRelations(idA, idB) {
+  const main = relationBetweenDeep(idA, idB);
+  const also = [...inLawLabels(idA, idB, main), ...main.also].filter((x, i, all) => x !== main.label && all.indexOf(x) === i);
+  return { main, also: also.slice(0, 2) };
+}
+
+// ---- سطور الأسرة في صفحة الشخص ----
+function familyPersonHtml(entry) {
+  return entry.id && people[entry.id]
+    ? `<button class="family-link" onclick="showPersonPage('${entry.id}')">${escapeHtml(entry.name)}</button>${people[entry.id].deceased ? ` <span class="mercy">${mercyPhrase(entry.id)}</span>` : ""}`
+    : `<b>${escapeHtml(entry.name)}</b>`;
+}
+
+function renderFamilyLines(id) {
+  const female = inferGender(id) === "f";
+  const lines = [];
+  const other = otherParentOf(id);
+  if (other) lines.push(`<div><span>${inferGender(getParentId(id)) === "f" ? "الأب" : "الأم"}</span>${familyPersonHtml(other)}</div>`);
+  const spouses = spousesOf(id);
+  if (spouses.length) {
+    const label = female ? (spouses.length > 1 ? "الأزواج" : "الزوج") : (spouses.length > 1 ? "الزوجات" : "الزوجة");
+    lines.push(`<div><span>${label}</span>${spouses.map(familyPersonHtml).join("<i>،</i> ")}</div>`);
+  }
+  return lines.length ? `<div class="person-family">${lines.join("")}</div>` : "";
+}
+
+// ================= إدارة الأزواج =================
+async function insertMarriages(rows) {
+  const { data, error } = await supabaseClient.from("marriages").insert(rows).select("id,person_id,spouse_id,spouse_name,hidden");
+  if (error || !Array.isArray(data) || data.length !== rows.length) { console.warn("Marriage insert failed.", error); return null; }
+  adoptMarriages([...marriages.map(marriageRow), ...data]);
+  saveMarriagesCache();
+  return data.map(row => Number(row.id));
+}
+
+function marriageTitle(m) {
+  return (people[m.personId] ? personShort(m.personId) : "اسم محذوف") + " و" + (m.spouseId && people[m.spouseId] ? personShort(m.spouseId) : m.spouseName || "اسم محذوف");
+}
+
+// اسم كامل مكتوب باليد: هل هو شخص موجود في الشجرة؟
+function treePersonFromName(name, female) {
+  if (nameSearchWords(name).length < 3) return null;
+  const match = matchVisitorName(name);
+  const ids = match.exact ? match.results.map(r => r.id).filter(id => (inferGender(id) === "f") === female) : [];
+  return ids.length && ids.every(id => samePerson(id, ids[0])) ? ids[0] : null;
+}
+
+// يعيد رقم الزواج، أو null إذا تعذر الحفظ. لا يكرر زواجًا مسجلًا
+async function ensureMarriage(personId, input) {
+  const female = inferGender(personId) === "f";
+  let spouseId = input.id || null;
+  const name = cleanPersonText(input.name).slice(0, 160);
+  if (!spouseId && name) {
+    const inTree = treePersonFromName(name, !female);
+    if (inTree && !samePerson(inTree, personId) && confirm("«" + buildSimpleLineageFromPerson(inTree) + "» موجود" + (female ? "" : "ة") + " في الشجرة. هل تقصد نفس الشخص؟")) spouseId = inTree;
+  }
+  if (!spouseId && !name) { alert("اكتب الاسم أو اختره من الشجرة"); return null; }
+  if (spouseId && samePerson(spouseId, personId)) { alert("لا يمكن ربط الشخص بنفسه"); return null; }
+  if (spouseId && (getLineage(spouseId).includes(personId) || getLineage(personId).includes(spouseId))) { alert("لا يمكن الربط بين شخص وأحد أصوله أو ذريته"); return null; }
+  const known = spousesOf(personId).find(s => spouseId ? s.id && samePerson(s.id, spouseId) : !s.id && normalizeArabic(s.name) === normalizeArabic(name));
+  if (known) return known.marriage.id;
+  const ids = await insertMarriages([{ person_id: personId, spouse_id: spouseId, spouse_name: spouseId ? people[spouseId].name : name }]);
+  if (!ids) { alert("تعذر حفظ الزواج. سجّل الدخول من جديد ثم حاول."); return null; }
+  logChange("تسجيل زواج: " + marriageTitle(marriages.find(m => m.id === ids[0])), { actionType: "marriage_add", undoable: true, marriageIds: ids });
+  return ids[0];
+}
+
+// يربط الأبناء بزواج أبيهم أو أمهم (أو يفك الربط إذا كان الرقم فارغًا)
+async function setChildrenMarriage(childIds, marriageId) {
+  const ids = childIds.filter(id => people[id] && (people[id].marriageId || null) !== (marriageId || null));
+  if (!ids.length) return true;
+  const { data, error } = await supabaseClient.from("people").update({ marriage_id: marriageId || null }).in("id", ids).select("id");
+  if (error || !Array.isArray(data) || data.length !== ids.length) { console.warn("Child link failed.", error); return false; }
+  ids.forEach(id => { if (marriageId) people[id].marriageId = marriageId; else delete people[id].marriageId; });
+  familyGraphCache = null;
+  return true;
+}
+
+async function deleteMarriage(id) {
+  const m = marriages.find(x => x.id === id);
+  if (!m || !confirm("هل تريد حذف الربط بين " + marriageTitle(m) + "؟ لا يُحذف أي اسم من الشجرة.")) return;
+  if (!(await deleteRowConfirmed("marriages", id))) { alert("تعذر الحذف. سجّل الدخول من جديد ثم حاول."); return; }
+  const title = marriageTitle(m);
+  adoptMarriages(marriages.filter(x => x.id !== id).map(marriageRow));
+  saveMarriagesCache();
+  logChange("حذف زواج: " + title, { actionType: "marriage_delete", undoable: true, rows: [marriageRow(m)] });
+  alert("تم حذف الربط");
+  refreshMarriageViews();
+}
+
+async function toggleMarriageHidden(id) {
+  const m = marriages.find(x => x.id === id);
+  if (!m) return;
+  const { data, error } = await supabaseClient.from("marriages").update({ hidden: !m.hidden }).eq("id", id).select("id");
+  if (error || !Array.isArray(data) || !data.length) { alert("تعذر الحفظ. سجّل الدخول من جديد ثم حاول."); return; }
+  m.hidden = !m.hidden;
+  saveMarriagesCache();
+  alert(m.hidden ? "لن يظهر للزوار، وتراه الإدارة فقط" : "يظهر الآن للجميع");
+  refreshMarriageViews();
+}
+
+function refreshMarriageViews() {
+  familyGraphCache = null;
+  if (personEditorId && document.getElementById("personEditModal").classList.contains("active")) renderEditorFamily();
+  if (currentView === "admin") return refreshAdminKeepTab();
+  refreshVisibleViewAfterEdit();
+}
+
+// يعيد رسم الإدارة (ومعها الأرشيف) مع البقاء في نفس التبويب
+function refreshAdminKeepTab() {
+  const active = document.querySelector(".admin-section.active");
+  return refreshAdminAfterAction(active ? active.id.replace("admin-", "") : "overview");
+}
+
+// ---- داخل نافذة تعديل الاسم ----
+function renderEditorFamily() {
+  const id = personEditorId;
+  const box = document.getElementById("peFamily");
+  if (!box || !people[id]) return;
+  const female = inferGender(id) === "f";
+  const kids = (people[id].children || []).filter(cid => people[cid]);
+  const parentId = getParentId(id);
+  const parentSpouses = parentId ? spousesOf(parentId) : [];
+  const other = otherParentOf(id);
+  const list = spousesOf(id).map(s => {
+    const linked = kids.filter(cid => { const o = otherParentOf(cid); return o && (o.marriage ? o.marriage.id === s.marriage.id : s.id && samePerson(o.id, s.id)); });
+    return `<div class="list-item">
+      <b>${escapeHtml(s.name)}</b>${s.id ? ` <span class="small">من الشجرة</span>` : ""}${s.marriage.hidden ? ` <span class="small">مخفي عن الزوار</span>` : ""}
+      ${kids.length ? `<details style="margin-top:6px;"><summary>${female ? "أبناؤها منه" : "أبناؤه منها"} (${linked.length} من ${kids.length})</summary>
+        <div class="kid-checks" id="kids${s.marriage.id}">${kids.map(cid => `<label class="check-line"><input type="checkbox" value="${cid}"${linked.includes(cid) ? " checked" : ""} /> ${escapeHtml(people[cid].name)}</label>`).join("")}</div>
+        <button class="btn-soft" onclick="saveMarriageKids(${s.marriage.id})">حفظ الأبناء</button></details>` : ""}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        <button class="btn-soft" onclick="toggleMarriageHidden(${s.marriage.id})">${s.marriage.hidden ? "إظهار للزوار" : "إخفاء عن الزوار"}</button>
+        <button class="btn-danger" onclick="deleteMarriage(${s.marriage.id})">حذف الربط</button>
+      </div></div>`;
+  }).join("");
+  box.innerHTML = `
+    ${parentId ? `<h4>${inferGender(parentId) === "f" ? "الأب" : "الأم"}</h4>
+      ${parentSpouses.length ? `<select class="field" id="peOtherParent" onchange="saveOtherParent()" aria-label="الطرف الثاني من الوالدين">
+        <option value="">غير محدد</option>
+        ${parentSpouses.map(s => `<option value="${s.marriage.id}"${other && (other.marriage ? other.marriage.id === s.marriage.id : s.id && samePerson(other.id, s.id)) ? " selected" : ""}>${escapeHtml(s.name)}</option>`).join("")}
+      </select>` : `<div class="top-note">${other ? escapeHtml(other.name) : `سجّل ${inferGender(parentId) === "f" ? "الزوج" : "الزوجة"} أولًا في صفحة «${escapeHtml(people[parentId].name)}».`}</div>`}` : ""}
+    <h4 style="margin-top:12px;">${female ? "الزوج" : "الزوجة"}</h4>
+    ${list ? `<div class="list-box">${list}</div>` : ""}
+    <div class="inline-add" style="margin-top:8px;">
+      <input class="field" id="peSpouseName" maxlength="160" autocomplete="off" placeholder="${female ? "اسم الزوج كاملًا" : "اسم الزوجة كاملًا"}" aria-label="${female ? "اسم الزوج" : "اسم الزوجة"}" />
+      <button class="btn-main" onclick="addSpouseFromEditor()">إضافة</button>
+    </div>
+    <button class="btn-soft" style="margin-top:8px;" onclick="pickSpouseFromTree()">اختيار من الشجرة</button>`;
+}
+
+async function addSpouseFromEditor(spouseId) {
+  const id = personEditorId;
+  if (!people[id]) return;
+  const before = marriages.length;
+  const marriageId = await ensureMarriage(id, { id: spouseId || null, name: spouseId ? "" : document.getElementById("peSpouseName").value });
+  if (!marriageId) return;
+  if (marriages.length === before) { alert("هذا الزواج مسجل من قبل"); return; }
+  // الأبناء غير المربوطين بأحد: نسأل مرة واحدة بدل تحديدهم واحدًا واحدًا
+  const spouse = spousesOf(id).find(s => s.marriage.id === marriageId);
+  const loose = (people[id].children || []).filter(cid => people[cid] && !otherParentOf(cid));
+  let linked = true;
+  if (loose.length && confirm("هل " + (loose.length === 1 ? "«" + people[loose[0]].name + "»" : "كل الأبناء (" + loose.length + ")") + " من «" + spouse.name + "»؟ إذا لا، اضغط إلغاء وحددهم بعدها من القائمة.")) {
+    linked = await setChildrenMarriage(loose, marriageId);
+  }
+  alert(linked ? "تم تسجيل الزواج" : "تم تسجيل الزواج، لكن تعذر ربط الأبناء. اربطهم من القائمة.");
+  refreshMarriageViews();
+}
+
+function pickSpouseFromTree() {
+  const id = personEditorId;
+  const female = inferGender(id) === "f";
+  openTreePicker(female ? "اختر الزوج" : "اختر الزوجة", picked => {
+    if ((inferGender(picked) === "f") === female && !confirm("«" + people[picked].name + "» " + (female ? "اسم أنثى" : "اسم ذكر") + " حسب الشجرة. هل تريد المتابعة؟")) return;
+    addSpouseFromEditor(picked);
+  }, rootId);
+}
+
+async function saveMarriageKids(marriageId) {
+  const boxes = [...document.querySelectorAll("#kids" + marriageId + " input")];
+  const on = boxes.filter(b => b.checked).map(b => b.value);
+  const off = boxes.filter(b => !b.checked && people[b.value].marriageId === marriageId).map(b => b.value);
+  const ok = (await setChildrenMarriage(on, marriageId)) && (await setChildrenMarriage(off, null));
+  alert(ok ? "تم حفظ الأبناء" : "تعذر الحفظ. سجّل الدخول من جديد ثم حاول.");
+  refreshMarriageViews();
+}
+
+async function saveOtherParent() {
+  const value = Number(document.getElementById("peOtherParent").value) || null;
+  const ok = await setChildrenMarriage([personEditorId], value);
+  alert(ok ? "تم الحفظ" : "تعذر الحفظ. سجّل الدخول من جديد ثم حاول.");
+  refreshMarriageViews();
+}
+
+// ---- تبويب الأزواج: من تكررت أسماء أبنائهم تحت الاثنين ----
+function findCouples() {
+  const virtual = marriages.slice();
+  const out = [];
+  const parents = Object.keys(people).filter(id => (people[id].children || []).some(cid => people[cid]));
+  const names = {};
+  parents.forEach(id => { names[id] = people[id].children.filter(cid => people[cid]).map(cid => normalizeArabic(givenName(people[cid].name))); });
+  const lineage = {};
+  parents.forEach(id => { lineage[id] = getLineage(id); });
+  const pairs = [];
+  for (let i = 0; i < parents.length; i++) {
+    for (let k = i + 1; k < parents.length; k++) {
+      const a = parents[i], b = parents[k];
+      if (names[a].length < 2 || names[b].length < 2 || inferGender(a) === inferGender(b)) continue;
+      const left = names[b].slice();
+      const common = names[a].filter(n => { const at = left.indexOf(n); if (at < 0) return false; left.splice(at, 1); return true; }).length;
+      const most = Math.max(names[a].length, names[b].length);
+      if (common < 2 || common / most < .8 || (common < most && common < 4)) continue;
+      if (lineage[a].includes(b) || lineage[b].includes(a)) continue;
+      pairs.push({ a, b, common, most, sure: common === most && common >= 3 });
+    }
+  }
+  pairs.sort((x, y) => y.sure - x.sure || y.common - x.common);
+  let graph = buildFamilyGraph(virtual);
+  const shown = new Set();
+  pairs.forEach((pair, i) => {
+    // بعد تسجيل الوالدين يتضح أن بعض الأزواج نسخ من زواج ظهر قبلهم
+    const a = graph.group[pair.a], b = graph.group[pair.b];
+    if (!a || !b || a === b || graph.spousesOf(a).some(s => s.group === b)) return;
+    const key = [a, b].sort().join("|");
+    if (shown.has(key)) return;
+    shown.add(key);
+    const man = inferGender(pair.a) === "m" ? pair.a : pair.b;
+    out.push({ ...pair, man, woman: man === pair.a ? pair.b : pair.a });
+    if (pair.sure) {
+      virtual.push({ id: -1 - i, personId: man, spouseId: man === pair.a ? pair.b : pair.a, spouseName: "" });
+      graph = buildFamilyGraph(virtual);
+    }
+  });
+  return out;
+}
+
+function renderMarriagesBox() {
+  const couples = findCouples();
+  const graph = familyGraph();
+  const total = Object.keys(graph.group).length, unique = Object.keys(graph.members).length;
+  const coupleHtml = c => `<label class="list-item couple"><input type="checkbox" data-man="${c.man}" data-woman="${c.woman}"${c.sure ? " checked" : ""} onchange="countCouples()" />
+    <span><b>${escapeHtml(personShort(c.man))}</b> و<b>${escapeHtml(personShort(c.woman))}</b>
+    <small>${c.common === c.most ? "نفس الأبناء تحت الاثنين" : c.common + " من " + c.most + " من الأبناء متطابقون"}: ${people[c.man].children.filter(cid => people[cid]).map(cid => escapeHtml(givenName(people[cid].name))).join("، ")}</small></span></label>`;
+  const sure = couples.filter(c => c.sure), maybe = couples.filter(c => !c.sure);
+  const saved = marriages.filter(m => people[m.personId]);
+  return `
+    <h3>الأزواج</h3>
+    <div class="top-note">عند تسجيل الزواج تظهر الأم والزوجة في الصفحات، وتُحسب صلة الأخوال والنسب. لإضافة زوجة من خارج الشجرة افتح «تعديل» على اسم الزوج.${total > unique ? ` الأسماء ${total}، وبعد حساب المكرر مرة واحدة: ${unique} شخصًا.` : ""}</div>
+    ${couples.length ? `
+      ${sure.length ? `<h4>واضحون من الأبناء (${sure.length})</h4><div class="list-box">${sure.map(coupleHtml).join("")}</div>` : ""}
+      ${maybe.length ? `<h4 style="margin-top:14px;">يحتاجون تأكيدك (${maybe.length})</h4><div class="top-note">أبناؤهم قليلون أو غير متطابقين تمامًا، فقد يكون تشابه أسماء. علّم الصحيح فقط.</div><div class="list-box">${maybe.map(coupleHtml).join("")}</div>` : ""}
+      <button class="btn-main" id="saveCouples" style="width:100%;margin-top:12px;" onclick="saveFoundCouples()">تسجيل المحدد (${sure.length})</button>`
+      : `<div class="list-item">لا يوجد أزواج غير مسجلين تتكرر أسماء أبنائهم.</div>`}
+    <h4 style="margin-top:18px;">المسجلون (${saved.length})</h4>
+    <div class="list-box">${saved.length ? saved.map(m => `<div class="list-item"><b>${escapeHtml(marriageTitle(m))}</b>${m.hidden ? ` <span class="small">مخفي عن الزوار</span>` : ""}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"><button class="btn-soft" onclick="openPersonEditor('${m.personId}')">فتح</button><button class="btn-danger" onclick="deleteMarriage(${m.id})">حذف الربط</button></div></div>`).join("")
+      : `<div class="list-item">لم يُسجل أي زواج بعد.</div>`}</div>`;
+}
+
+function countCouples() {
+  document.getElementById("saveCouples").textContent = "تسجيل المحدد (" + document.querySelectorAll("#marriagesBox .couple input:checked").length + ")";
+}
+
+async function saveFoundCouples() {
+  const picked = [...document.querySelectorAll("#marriagesBox .couple input:checked")];
+  if (!picked.length) { alert("علّم زوجين على الأقل"); return; }
+  const ids = await insertMarriages(picked.map(x => ({ person_id: x.dataset.man, spouse_id: x.dataset.woman, spouse_name: people[x.dataset.woman].name })));
+  if (!ids) { alert("تعذر الحفظ ولم يُسجل شيء. سجّل الدخول من جديد ثم حاول."); return; }
+  logChange("تسجيل " + ids.length + " من الأزواج", { actionType: "marriage_add", undoable: true, marriageIds: ids });
+  alert("تم تسجيل " + ids.length + " من الأزواج");
+  refreshMarriageViews();
+}
+
+// ================= المتوفون =================
+let deceasedView = { generation: 1, query: "", changes: new Map() };
+
+function deceasedRows() {
+  const graph = familyGraph();
+  const groups = deceasedView.query
+    ? [...new Set(runPeopleSearch(nameSearchWords(deceasedView.query), buildSearchIndex()).map(r => graph.group[r.id]).filter(Boolean))].slice(0, 60)
+    : Object.keys(graph.members).filter(g => getGenerationFast(g, graph) === deceasedView.generation);
+  return groups;
+}
+
+function getGenerationFast(id, graph) {
+  let n = 1;
+  for (let at = graph.parentOf[id]; at; at = graph.parentOf[at]) n++;
+  return n;
+}
+
+function isMarkedDeceased(g) { return deceasedView.changes.has(g) ? deceasedView.changes.get(g) : !!people[g].deceased; }
+
+function renderDeceasedBox() {
+  const graph = familyGraph();
+  const perGeneration = {};
+  Object.keys(graph.members).forEach(g => {
+    const n = getGenerationFast(g, graph);
+    const row = perGeneration[n] = perGeneration[n] || { all: 0, marked: 0 };
+    row.all++;
+    if (isMarkedDeceased(g)) row.marked++;
+  });
+  return `
+    <h3>المتوفون</h3>
+    <div class="top-note">علّم المتوفين ثم احفظ مرة واحدة. تظهر «رحمه الله» مع الاسم في كل الصفحات، ويمكن التراجع من الأرشيف.</div>
+    <input class="field" id="deceasedSearch" type="search" autocomplete="off" placeholder="ابحث بالاسم ثم اسم الأب" aria-label="البحث في الأسماء" value="${escapeHtml(deceasedView.query)}" oninput="searchDeceased(this.value)" />
+    <div class="reason-chips" style="margin:10px 0;">${Object.keys(perGeneration).map(n => `<button class="btn-soft" aria-pressed="${!deceasedView.query && Number(n) === deceasedView.generation}" onclick="showDeceasedGeneration(${n})">الجيل ${n} (${perGeneration[n].marked}/${perGeneration[n].all})</button>`).join("")}</div>
+    <div id="deceasedList">${renderDeceasedList()}</div>
+    <div class="save-bar">
+      <button class="btn-soft" onclick="markShownDeceased()">تعليم كل المعروضين</button>
+      <button class="btn-main" id="saveDeceased" onclick="saveDeceasedChanges()">${deceasedSaveText()}</button>
+    </div>`;
+}
+
+function renderDeceasedList() {
+  const rows = deceasedRows();
+  if (!rows.length) return `<div class="list-item">لا يوجد اسم مطابق.</div>`;
+  return `<div class="list-box">${rows.map(g => `<label class="list-item couple"><input type="checkbox" value="${g}"${isMarkedDeceased(g) ? " checked" : ""} onchange="markDeceased(this)" />
+    <span><b>${escapeHtml(people[g].name)}</b><small>${escapeHtml(buildSimpleLineageFromPerson(g))}</small></span></label>`).join("")}</div>`;
+}
+
+function deceasedSaveText() { return "حفظ" + (deceasedView.changes.size ? " (" + deceasedView.changes.size + ")" : ""); }
+
+function refreshDeceasedBox() {
+  const box = document.getElementById("deceasedBox");
+  if (box) box.innerHTML = renderDeceasedBox();
+}
+
+function showDeceasedGeneration(n) { deceasedView.generation = n; deceasedView.query = ""; refreshDeceasedBox(); }
+
+function searchDeceased(value) {
+  deceasedView.query = value.trim();
+  document.getElementById("deceasedList").innerHTML = renderDeceasedList();
+}
+
+function setDeceasedChange(g, value) {
+  if (value === !!people[g].deceased) deceasedView.changes.delete(g); else deceasedView.changes.set(g, value);
+}
+
+function markDeceased(input) {
+  setDeceasedChange(input.value, input.checked);
+  document.getElementById("saveDeceased").textContent = deceasedSaveText();
+}
+
+function markShownDeceased() {
+  const boxes = [...document.querySelectorAll("#deceasedList input")];
+  const value = boxes.some(b => !b.checked);
+  boxes.forEach(b => { b.checked = value; setDeceasedChange(b.value, value); });
+  document.getElementById("saveDeceased").textContent = deceasedSaveText();
+}
+
+// يحدّث حقولًا لمجموعة أسماء، ويعيد true فقط إذا حُفظت كلها
+async function updatePeopleFields(ids, columns) {
+  for (let i = 0; i < ids.length; i += 80) {
+    const part = ids.slice(i, i + 80);
+    const { data, error } = await supabaseClient.from("people").update(columns).in("id", part).select("id");
+    if (error || !Array.isArray(data) || data.length !== part.length) { console.warn("People update failed.", error); return false; }
+  }
+  return true;
+}
+
+async function saveDeceasedChanges() {
+  const changes = [...deceasedView.changes].filter(([g]) => people[g]);
+  if (!changes.length) { alert("لم تغيّر شيئًا بعد. علّم الأسماء أولًا."); return; }
+  if (!peopleTableAvailable) { alert("قاعدة البيانات غير متاحة الآن. حاول بعد قليل."); return; }
+  const marked = changes.filter(c => c[1]).map(c => c[0]), cleared = changes.filter(c => !c[1]).map(c => c[0]);
+  const names = list => list.slice(0, 6).map(g => personShort(g)).join("، ") + (list.length > 6 ? " و" + (list.length - 6) + " غيرهم" : "");
+  if (!confirm([marked.length ? "متوفون (" + marked.length + "): " + names(marked) : "", cleared.length ? "إزالة العلامة (" + cleared.length + "): " + names(cleared) : "", "هل تريد الحفظ؟"].filter(Boolean).join("\n"))) return;
+  // الشخص المكرر تحت أبيه وأمه يُحفظ في المكانين
+  const items = [];
+  changes.forEach(([g, value]) => copiesOf(g).forEach(id => { if (!!people[id].deceased !== value) items.push({ id, before: { deceased: !value }, after: { deceased: value } }); }));
+  const done = [];
+  for (const value of [true, false]) {
+    const ids = items.filter(x => x.after.deceased === value).map(x => x.id);
+    if (!ids.length) continue;
+    if (!(await updatePeopleFields(ids, { deceased: value }))) {
+      alert("تعذر حفظ بعض الأسماء. سجّل الدخول من جديد ثم حاول.");
+      await tryInitPeopleFromSupabase();
+      prepareLoadedPeople();
+      refreshDeceasedBox();
+      return;
+    }
+    ids.forEach(id => { if (value) people[id].deceased = true; else delete people[id].deceased; done.push(id); });
+  }
+  deceasedView.changes.clear();
+  familyGraphCache = null;
+  logChange("المتوفون: " + [marked.length ? "تعليم " + marked.length : "", cleared.length ? "إزالة " + cleared.length : ""].filter(Boolean).join(" و"), { actionType: "details_batch", undoable: true, items });
+  alert("تم الحفظ");
+  if (currentView === "admin") await refreshAdminKeepTab();
+}
+
+// نفس الشخص مكتوب في مكانين: ما يخصه (الوفاة والميلاد والجنس والصورة) ينتقل إلى النسخة الثانية
+async function copyDetailsToTwins(personId, before, after) {
+  const twins = copiesOf(personId).filter(id => id !== personId);
+  const fields = ["gender", "deceased", "birthYear", "photo"].filter(k => before[k] !== after[k]);
+  if (!twins.length || !fields.length) return;
+  const columnOf = { gender: "gender", deceased: "deceased", birthYear: "birth_year", photo: "photo_path" };
+  const items = twins.map(id => ({ id, before: pickDetails(id, fields), after: Object.fromEntries(fields.map(k => [k, after[k]])) }));
+  if (!(await updatePeopleFields(twins, Object.fromEntries(fields.map(k => [columnOf[k], after[k]]))))) {
+    alert("حُفظ التعديل هنا، لكن لم ينتقل إلى اسمه المكرر تحت والده أو والدته.");
+    return;
+  }
+  items.forEach(x => applyDetails(x.id, x.after));
+  logChange("ونفس التعديل على الاسم المكرر: " + people[personId].name, { actionType: "details_batch", undoable: true, items });
+}
+
+function pickDetails(id, fields) {
+  const empty = { gender: null, deceased: false, birthYear: null, photo: null };
+  return Object.fromEntries(fields.map(k => [k, people[id][k] || empty[k]]));
+}
+
+function applyDetails(id, values) {
+  Object.keys(values).forEach(k => { if (values[k]) people[id][k] = values[k]; else delete people[id][k]; });
+}
+
+// ---- التراجع من الأرشيف ----
+async function undoFamilyAction(item) {
+  if (item.actionType === "details_batch") {
+    const columnOf = { gender: "gender", deceased: "deceased", birthYear: "birth_year", photo: "photo_path" };
+    const sets = new Map();
+    (item.items || []).filter(x => people[x.id]).forEach(x => {
+      const key = JSON.stringify(x.before);
+      if (!sets.has(key)) sets.set(key, { before: x.before, ids: [] });
+      sets.get(key).ids.push(x.id);
+    });
+    if (!sets.size) return "لا يمكن التراجع لأن الأسماء لم تعد موجودة";
+    for (const { before, ids } of sets.values()) {
+      if (!(await updatePeopleFields(ids, Object.fromEntries(Object.keys(before).filter(k => columnOf[k]).map(k => [columnOf[k], before[k]]))))) return "تعذر التراجع في قاعدة البيانات";
+      ids.forEach(id => applyDetails(id, before));
+    }
+  } else if (item.actionType === "marriage_add") {
+    const ids = (item.marriageIds || []).filter(id => marriages.some(m => m.id === id));
+    if (ids.length) {
+      const { data, error } = await supabaseClient.from("marriages").delete().in("id", ids).select("id");
+      if (error || !Array.isArray(data) || !data.length) return "تعذر التراجع في قاعدة البيانات";
+      adoptMarriages(marriages.filter(m => !ids.includes(m.id)).map(marriageRow));
+    }
+  } else if (item.actionType === "marriage_delete") {
+    const rows = (item.rows || []).filter(r => !marriages.some(m => m.id === r.id));
+    if (rows.length && !(await insertMarriages(rows))) return "تعذر التراجع. قد يكون الزواج مسجلًا من جديد.";
+  } else return null;
+  saveMarriagesCache();
+  familyGraphCache = null;
+  return "";
+}
+</script>
 
 <script id="updates-and-extras">
 function openModal(id) { document.getElementById(id).classList.add("active"); }
@@ -8194,7 +9029,8 @@ async function drawLineageCard(id) {
   // من الشخص إلى الجد الأول
   const lineage = getLineage(id).slice().reverse().map(pid => people[pid].name);
   const rest = lineage.slice(1);
-  c.fillStyle = LIGHT; fit(lineage[0], "700 $px Amiri", 104, W - 200); c.fillText(lineage[0], W / 2, rest.length ? 426 : 640);
+  c.fillStyle = LIGHT; fit(lineage[0], "700 $px Amiri", 104, W - 200); c.fillText(lineage[0], W / 2, rest.length ? (people[id].deceased ? 404 : 426) : 640);
+  if (people[id].deceased) { c.fillStyle = PALE; c.font = "400 36px Amiri"; c.fillText(mercyPhrase(id), W / 2, rest.length ? 458 : 704); }
   if (rest.length) {
     // السلسلة في وسط البطاقة مهما كان عدد الأجداد وطول الأسماء
     const top = 500, bottom = 1060;
@@ -8287,18 +9123,22 @@ function openQuiz() {
   const me = getMeId();
   if (!me) { alert("اختر اسمك أولًا، ثم نسألك عن أقاربك."); openWelcome(); return; }
   // صلات من كلمتين إلى ثلاث، والأسئلة موزعة على صلات مختلفة حتى لا تتكرر
-  const byLabel = new Map();
+  const byLabel = new Map(), alsoTrue = new Map();
   Object.keys(people).forEach(id => {
-    if (id === me || id === rootId) return;
-    const label = relationBetweenDeep(me, id).label;
+    if (id === rootId || samePerson(me, id)) return;
+    const relation = relationBetweenDeep(me, id);
+    const label = relation.label;
+    relation.also.forEach(other => { if (!alsoTrue.has(id)) alsoTrue.set(id, new Set()); alsoTrue.get(id).add(other); });
     if (!label || label.split(" ").length > 3 || QUIZ_TOO_EASY.has(label)) return;
     if (!byLabel.has(label)) byLabel.set(label, { gender: inferGender(id), ids: [] });
     byLabel.get(label).ids.push(id);
   });
   const questions = shuffled([...byLabel.keys()]).map(label => {
     const { gender, ids } = byLabel.get(label);
-    const wrong = shuffled([...byLabel.keys()].filter(other => other !== label && byLabel.get(other).gender === gender)).slice(0, 3);
-    return wrong.length < 3 ? null : { id: ids[Math.floor(Math.random() * ids.length)], label, options: shuffled([label, ...wrong]) };
+    const id = ids[Math.floor(Math.random() * ids.length)];
+    // لا نعرض كخطأ صلة صحيحة من الجهة الثانية
+    const wrong = shuffled([...byLabel.keys()].filter(other => other !== label && byLabel.get(other).gender === gender && !(alsoTrue.get(id) || new Set()).has(other))).slice(0, 3);
+    return wrong.length < 3 ? null : { id, label, options: shuffled([label, ...wrong]) };
   }).filter(Boolean).slice(0, QUIZ_LENGTH);
   if (questions.length < 3) { alert("لا توجد أسماء كافية حول اسمك لعمل الاختبار."); return; }
   quiz = { questions, at: 0, score: 0, answered: false };
@@ -8518,10 +9358,12 @@ function showQuickRelationResult(idA, idB){
   if(!result || !result.common){
     box.innerHTML = `<div class="list-item">تعذر حساب صلة القرابة بين الاسمين.</div>`;
   } else {
-    quickRelationShown = { idA, idB, sentence: relationSentence(idA, idB, result.label) };
+    const also = allRelations(idA, idB).also.map(label => idA === getMeId() ? label : relationThird(idA, label));
+    quickRelationShown = { idA, idB, sentence: samePerson(idA, idB) ? "الاسمان لشخص واحد" : relationSentence(idA, idB, result.label) };
     box.innerHTML = `
       <div class="rel-answer">${escapeHtml(quickRelationShown.sentence)}</div>
-      ${idA === idB ? "" : `
+      ${also.length ? `<div class="person-also" style="text-align:center;">وأيضًا ${escapeHtml(also.join("، و"))}</div>` : ""}
+      ${samePerson(idA, idB) ? "" : `
       <div class="rel-names">
         <div>${escapeHtml(buildSimpleLineageFromPerson(idA))}</div>
         <div>${escapeHtml(buildSimpleLineageFromPerson(idB))}</div>
@@ -8594,7 +9436,8 @@ function canAccessAdminTab(name){
   const perms = getCurrentAdminPermissions();
   if (!perms.canViewAdmin) return false;
   if (perms.canManageAll) return true;
-  return perms.tabs.includes(name);
+  // المتوفون والأزواج جزء من صلاحية "إضافة وتعديل"
+  return perms.tabs.includes(name === "deceased" || name === "marriages" ? "add" : name);
 }
 
 
@@ -8640,6 +9483,8 @@ function canAccessAdminTab(name){
         "المسجلون":"visitors",
         "الأخبار":"news",
         "إضافة وتعديل":"add",
+        "المتوفون":"deceased",
+        "الأزواج":"marriages",
         "معلومات شاركنا بمعلومة":"info",
         "الكشف والتضارب":"duplicates",
         "الإحصائيات":"stats",
@@ -8875,6 +9720,16 @@ async function undoArchiveAction(entryId){
   const item = appState.masterArchive[idx];
   if(!item || !item.undoable){ alert("هذه العملية غير قابلة للتراجع"); return; }
   const closeEntry = () => closeArchiveEntries(x => x.id === entryId);
+
+  const familyUndo = await undoFamilyAction(item);
+  if (familyUndo !== null) {
+    if (familyUndo) { alert(familyUndo); return; }
+    closeEntry();
+    logChange("تراجع: " + item.text, { undoable: false });
+    alert("تم التراجع");
+    refreshAdminAfterAction("archive");
+    return;
+  }
 
   if(item.actionType === "rename"){
     if(people[item.personId]){
@@ -9698,7 +10553,8 @@ document.addEventListener("click", function(e){
 ["markSupabaseRequestDone", "adminAddPerson", "executeSpouseCopy", "importBackup", "undoArchiveAction",
  "confirmPendingDelete", "submitAddRequest", "submitPublicMessage", "submitShareInfo",
  "submitNews", "sendWelcomeRequest", "approveNews", "deleteNews", "deleteVisitor",
- "submitSuggestEdit", "submitDecision", "publishAdminNews", "enablePush", "disablePush", "toggleAdminPush"].forEach(function(name){
+ "submitSuggestEdit", "submitDecision", "publishAdminNews", "enablePush", "disablePush", "toggleAdminPush",
+ "addSpouseFromEditor", "saveMarriageKids", "saveFoundCouples", "saveDeceasedChanges", "deleteMarriage", "toggleMarriageHidden"].forEach(function(name){
   const original = window[name];
   let running = false;
   window[name] = async function(){
