@@ -7990,6 +7990,12 @@ function buildFamilyGraph(list) {
     return out;
   };
   const parentGroups = g => [...new Set(members[g].map(id => parentOf[id]).filter(Boolean).map(id => group[id]))];
+  // "علي بن صالح" المكتوب تحت أمه ليس ابن زوجها "أحمد" ولو كان له ابن اسمه علي
+  const firstWord = text => normalizeArabic(text).split(" ")[0];
+  const fitsFather = (g, manId) => members[g].every(id => {
+    const written = String(people[id].name || "").trim().split(/\s+(?:بن|بنت)\s+/)[1];
+    return !written || firstWord(written) === firstWord(givenName(people[manId].name));
+  });
   let changed = false;
   const join = (a, b) => {
     if (a === b) return;
@@ -8025,10 +8031,11 @@ function buildFamilyGraph(list) {
         if (a === b) return;
         const free = (g, own, other) => parentGroups(g).every(p => p === own || p === other)
           && members[g].every(id => !people[id].marriageId || people[id].marriageId === m.id || !list.some(x => x.id === people[id].marriageId));
+        const man = inferGender(m.personId) === "m" ? m.personId : m.spouseId;
         kidsOf(b).forEach(kidB => {
           const kidsA = kidsOf(a);
-          if (kidsA.includes(kidB) || !free(kidB, b, a)) return;
-          const match = kidsA.find(kidA => keyOf(kidA) === keyOf(kidB) && !kidsOf(b).includes(kidA) && free(kidA, a, b));
+          if (kidsA.includes(kidB) || !free(kidB, b, a) || !fitsFather(kidB, man)) return;
+          const match = kidsA.find(kidA => keyOf(kidA) === keyOf(kidB) && !kidsOf(b).includes(kidA) && free(kidA, a, b) && fitsFather(kidA, man));
           if (match) join(match, kidB);
         });
       });
@@ -8099,7 +8106,14 @@ function mainCopy(id) {
 
 function personShort(id, count = 3) {
   const path = getLineage(mainCopy(id)).slice().reverse().slice(0, count);
-  return path.slice(1).reduce((text, pid, i) => text + (inferGender(path[i]) === "f" ? " بنت " : " بن ") + givenName(people[pid].name), givenName(people[path[0]].name));
+  let text = givenName(people[path[0]].name);
+  for (let i = 1; i < path.length; i++) {
+    const own = people[path[i - 1]].name.trim(), first = givenName(own);
+    // مكتوب تحت أمه واسم أبيه معه: "علي بن صالح" لا "علي بن ناعمه"
+    if (inferGender(path[i]) === "f" && own.length > first.length) return text + own.slice(first.length);
+    text += (inferGender(path[i - 1]) === "f" ? " بنت " : " بن ") + givenName(people[path[i]].name);
+  }
+  return text;
 }
 
 function withMercy(id, name = people[id].name) {
@@ -8144,8 +8158,10 @@ function relationBetweenDeep(idA, idB) {
     while (i < a.length && i < b.length && a[i] === b[i]) i++;
     if (!i) return;
     const sideA = a.slice(i, -1), sideB = b.slice(i, -1);
-    // إذا التقى الطريقان عند زوجين أو عند نفس الشخص فالصلة الأقرب محسوبة من هناك
-    if (sideA.some(x => sideB.some(y => x === y || married(x, y)))) return;
+    // إذا التقى الطريقان عند نفس الشخص أو عند والدين لأحد الطرفين فالصلة الأقرب محسوبة من هناك
+    // (ابن الزوجة من زوج آخر ليس من ذرية زوجها، فيبقى طريقه كما هو)
+    const isChildOf = (g, p) => graph.parents[g].includes(p);
+    if (sideA.some((x, k) => sideB.some((y, l) => x === y || (married(x, y) && (isChildOf(a[i + k + 1], y) || isChildOf(b[i + l + 1], x)))))) return;
     found.push({ a, b, up: a.length - i, down: b.length - i });
   }));
   if (!found.length) return Object.assign(direct(), { also: [] });
