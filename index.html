@@ -8089,8 +8089,16 @@ function copiesOf(id) {
   return graph.members[graph.group[id]] || [id];
 }
 
+// من نسخ الشخص نختار المكتوبة تحت الآباء: "مريم بنت حمود" لا "مريم بنت عائشة"
+function mainCopy(id) {
+  const copies = copiesOf(id);
+  if (copies.length < 2) return id;
+  const viaWomen = copy => getLineage(copy).slice(0, -1).filter(pid => inferGender(pid) === "f").length;
+  return copies.slice().sort((a, b) => viaWomen(a) - viaWomen(b))[0];
+}
+
 function personShort(id, count = 3) {
-  const path = getLineage(id).slice().reverse().slice(0, count);
+  const path = getLineage(mainCopy(id)).slice().reverse().slice(0, count);
   return path.slice(1).reduce((text, pid, i) => text + (inferGender(path[i]) === "f" ? " بنت " : " بن ") + givenName(people[pid].name), givenName(people[path[0]].name));
 }
 
@@ -8101,7 +8109,7 @@ function withMercy(id, name = people[id].name) {
 // الأزواج: {id أو null, name}
 function spousesOf(id) {
   const graph = familyGraph();
-  return graph.spousesOf(graph.group[id]).map(s => ({ id: s.id, name: s.id ? personShort(s.id) : s.name, marriage: s.marriage }));
+  return graph.spousesOf(graph.group[id]).map(s => ({ id: s.id && mainCopy(s.id), name: s.id ? personShort(s.id) : s.name, marriage: s.marriage }));
 }
 
 // الطرف الثاني من الوالدين: الأم إذا كان مكتوبًا تحت أبيه، والأب إذا كان مكتوبًا تحت أمه
@@ -8114,11 +8122,11 @@ function otherParentOf(id) {
     const m = people[copy].marriageId && marriages.find(x => x.id === people[copy].marriageId);
     if (!m) continue;
     const a = graph.group[m.personId], b = m.spouseId ? graph.group[m.spouseId] : null;
-    if (a === ownGroup) return b ? { id: m.spouseId, name: personShort(m.spouseId), marriage: m } : m.spouseName ? { id: null, name: m.spouseName, marriage: m } : null;
-    if (b && b === ownGroup) return { id: m.personId, name: personShort(m.personId), marriage: m };
+    if (a === ownGroup) return b ? { id: mainCopy(m.spouseId), name: personShort(m.spouseId), marriage: m } : m.spouseName ? { id: null, name: m.spouseName, marriage: m } : null;
+    if (b && b === ownGroup) return { id: mainCopy(m.personId), name: personShort(m.personId), marriage: m };
   }
   const other = graph.parents[graph.group[id]].find(g => g !== ownGroup);
-  return other ? { id: other, name: personShort(other), marriage: null } : null;
+  return other ? { id: mainCopy(other), name: personShort(other), marriage: null } : null;
 }
 
 // ---- القرابة من الجهتين: الأقرب أولًا، ثم أي صلة مستقلة أخرى ----
@@ -8141,7 +8149,10 @@ function relationBetweenDeep(idA, idB) {
     found.push({ a, b, up: a.length - i, down: b.length - i });
   }));
   if (!found.length) return Object.assign(direct(), { also: [] });
-  found.sort((x, y) => (x.up + x.down) - (y.up + y.down));
+  // عند التساوي (الجد والجدة معًا) نعرض الجد، ثم الطريق الذي يمر بالآباء أكثر
+  const women = path => path.slice(0, -1).filter(g => inferGender(g) === "f").length;
+  found.forEach(pair => { pair.side = (inferGender(pair.a[pair.a.length - pair.up - 1]) === "f" ? 100 : 0) + women(pair.a) + women(pair.b); });
+  found.sort((x, y) => (x.up + x.down) - (y.up + y.down) || x.side - y.side);
   // في الطريق نسخة واحدة من كل شخص: نضع الاسمين المختارين نفسيهما مكان نسختيهما
   const exact = path => path.map(g => g === groupA ? idA : g === groupB ? idB : g);
   const result = pair => relationFromPaths(idA, idB, exact(pair.a), exact(pair.b));
@@ -8498,7 +8509,7 @@ function renderDeceasedBox() {
     <div class="reason-chips" style="margin:10px 0;">${Object.keys(perGeneration).map(n => `<button class="btn-soft" aria-pressed="${!deceasedView.query && Number(n) === deceasedView.generation}" onclick="showDeceasedGeneration(${n})">الجيل ${n} (${perGeneration[n].marked}/${perGeneration[n].all})</button>`).join("")}</div>
     <div id="deceasedList">${renderDeceasedList()}</div>
     <div class="save-bar">
-      <button class="btn-soft" onclick="markShownDeceased()">تعليم كل المعروضين</button>
+      <button class="btn-soft" onclick="markShownDeceased()">تعليم الكل هنا</button>
       <button class="btn-main" id="saveDeceased" onclick="saveDeceasedChanges()">${deceasedSaveText()}</button>
     </div>`;
 }
@@ -8507,7 +8518,7 @@ function renderDeceasedList() {
   const rows = deceasedRows();
   if (!rows.length) return `<div class="list-item">لا يوجد اسم مطابق.</div>`;
   return `<div class="list-box">${rows.map(g => `<label class="list-item couple"><input type="checkbox" value="${g}"${isMarkedDeceased(g) ? " checked" : ""} onchange="markDeceased(this)" />
-    <span><b>${escapeHtml(people[g].name)}</b><small>${escapeHtml(buildSimpleLineageFromPerson(g))}</small></span></label>`).join("")}</div>`;
+    <span><b>${escapeHtml(people[g].name)}</b>${buildSimpleLineageFromPerson(g) === people[g].name ? "" : `<small>${escapeHtml(buildSimpleLineageFromPerson(g))}</small>`}</span></label>`).join("")}</div>`;
 }
 
 function deceasedSaveText() { return "حفظ" + (deceasedView.changes.size ? " (" + deceasedView.changes.size + ")" : ""); }
