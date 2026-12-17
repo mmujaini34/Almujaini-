@@ -4116,7 +4116,6 @@ function buildSimpleLineageFromPerson(id) {
     function buildWhoAmIText(id) {
       const person = people[id];
       const generation = getGeneration(id);
-      const parentId = getParentId(id);
       const siblings = getSiblings(id).map(pid => withMercy(pid));
       const children = (people[id].children || []).map(pid => withMercy(pid));
       const grandchildren = getGrandchildren(id).map(pid => people[pid].name);
@@ -4128,7 +4127,6 @@ function buildSimpleLineageFromPerson(id) {
         lines.push(`${person.name}`);
         lines.push(`مرحبًا بكم في صفحة ${person.name}، أحد أبناء هذا الفرع المبارك، ومن الأسماء المرتبطة بإعداد هذا العمل والعناية بتفاصيله.`);
         lines.push(`ويمتد نسبه في الشجرة إلى محمد بن حميد المجيني، ويقع ضمن الجيل ${generation} من هذا التسلسل المبارك.`);
-        if (parentId) lines.push(`${inferGender(parentId) === "f" ? "والدته هي" : "والده هو"}: ${withMercy(parentId)}.`);
         lines.push(...familyTextLines(id, "ه"));
         if (siblings.length) lines.push(`وإخوته المسجلون في الشجرة هم: ${siblings.join("، ")}.`);
         if (children.length) lines.push(`وأبناؤه المسجلون في الشجرة هم: ${children.join("، ")}، ما شاء الله.`);
@@ -4145,7 +4143,6 @@ function buildSimpleLineageFromPerson(id) {
       const lines = [];
       lines.push(`${pronoun} ${lineageText}.`);
       lines.push(`ويمتد نسبك في الشجرة إلى محمد بن حميد المجيني، ${gender === "f" ? "وتقعين" : "وتقع"} ضمن الجيل ${generation} من هذا التسلسل المبارك.`);
-      if (parentId) lines.push(`${inferGender(parentId) === "f" ? "والدتك هي" : "والدك هو"}: ${withMercy(parentId)}.`);
       lines.push(...familyTextLines(id, "ك"));
       if (siblings.length) lines.push(`وإخوتك المسجلون في الشجرة هم: ${siblings.join("، ")}.`);
       if (children.length) lines.push(`وأبناؤك المسجلون هم: ${children.join("، ")}، ما شاء الله.`);
@@ -4159,8 +4156,9 @@ function buildSimpleLineageFromPerson(id) {
     function familyTextLines(id, suffix) {
       const lines = [];
       const name = entry => entry.id ? withMercy(entry.id, entry.name) : entry.name;
-      const other = otherParentOf(id);
-      if (other) lines.push(`${inferGender(getParentId(id)) === "f" ? `ووالد${suffix} هو` : `ووالدت${suffix} هي`}: ${name(other)}.`);
+      const { father, mother } = parentsOf(id);
+      if (father) lines.push(`والد${suffix} هو: ${name(father)}.`);
+      if (mother) lines.push(`${father ? "و" : ""}والدت${suffix} هي: ${name(mother)}.`);
       const spouses = spousesOf(id);
       if (spouses.length) {
         const female = inferGender(id) === "f";
@@ -4174,13 +4172,11 @@ function buildSimpleLineageFromPerson(id) {
     function buildDeceasedText(id) {
       const female = inferGender(id) === "f";
       const of = female ? "ها" : "ه";
-      const parentId = getParentId(id);
       const names = list => list.map(pid => withMercy(pid)).join("، ");
       const children = (people[id].children || []).filter(pid => people[pid]);
       const grandchildren = getGrandchildren(id);
       const lines = [`${buildSimpleLineageFromPerson(id)}، ${mercyPhrase(id)}.`];
       lines.push(`من الجيل ${getGeneration(id)} في شجرة عائلة محمد بن حميد المجيني.`);
-      if (parentId) lines.push(`${inferGender(parentId) === "f" ? `والدت${of} هي` : `والد${of} هو`}: ${withMercy(parentId)}.`);
       lines.push(...familyTextLines(id, of));
       const siblings = getSiblings(id);
       if (siblings.length) lines.push(`وإخوت${of} المسجلون في الشجرة هم: ${names(siblings)}.`);
@@ -8104,7 +8100,7 @@ function mainCopy(id) {
   return copies.slice().sort((a, b) => viaWomen(a) - viaWomen(b))[0];
 }
 
-function personShort(id, count = 3) {
+function personShort(id, count = 4) {
   const path = getLineage(mainCopy(id)).slice().reverse().slice(0, count);
   let text = givenName(people[path[0]].name);
   for (let i = 1; i < path.length; i++) {
@@ -8113,6 +8109,8 @@ function personShort(id, count = 3) {
     if (inferGender(path[i]) === "f" && own.length > first.length) return text + own.slice(first.length);
     text += (inferGender(path[i - 1]) === "f" ? " بنت " : " بن ") + givenName(people[path[i]].name);
   }
+  // الأقربون للجد الأول: "جابر بن محمد بن حميد المجيني"
+  if (path.length < count && path[path.length - 1] === rootId) text += people[rootId].name.trim().slice(givenName(people[rootId].name).length);
   return text;
 }
 
@@ -8141,6 +8139,19 @@ function otherParentOf(id) {
   }
   const other = graph.parents[graph.group[id]].find(g => g !== ownGroup);
   return other ? { id: mainCopy(other), name: personShort(other), marriage: null } : null;
+}
+
+// الأب والأم معًا، كل واحد باسمه الكامل: {id أو null, name}
+function parentsOf(id) {
+  const own = getParentId(id);
+  if (!own) return { father: null, mother: null };
+  const mine = { id: mainCopy(own), name: personShort(own) };
+  const other = otherParentOf(id);
+  if (inferGender(own) !== "f") return { father: mine, mother: other };
+  // تحت أمه وأبوه من خارج الشجرة: "علي بن صالح" أبوه صالح
+  const full = people[id].name.trim();
+  const written = full.slice(givenName(full).length).replace(/^\s+(?:بن|بنت)\s+/, "").trim();
+  return { father: other || (written ? { id: null, name: written } : null), mother: mine };
 }
 
 // ---- القرابة من الجهتين: الأقرب أولًا، ثم أي صلة مستقلة أخرى ----
@@ -8233,8 +8244,9 @@ function familyPersonHtml(entry) {
 function renderFamilyLines(id) {
   const female = inferGender(id) === "f";
   const lines = [];
-  const other = otherParentOf(id);
-  if (other) lines.push(`<div><span>${inferGender(getParentId(id)) === "f" ? "الأب" : "الأم"}</span>${familyPersonHtml(other)}</div>`);
+  const { father, mother } = parentsOf(id);
+  if (father) lines.push(`<div><span>الأب</span>${familyPersonHtml(father)}</div>`);
+  if (mother) lines.push(`<div><span>الأم</span>${familyPersonHtml(mother)}</div>`);
   const spouses = spousesOf(id);
   if (spouses.length) {
     const label = female ? (spouses.length > 1 ? "الأزواج" : "الزوج") : (spouses.length > 1 ? "الزوجات" : "الزوجة");
